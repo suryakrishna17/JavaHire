@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Console')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="page-header">
+    <div class="container page-header-inner">
+        <div>
+            <h1>Platform Admin Console</h1>
+            <p class="small">Live hiring analytics, job moderation, user governance, and JVM 25 telemetry.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">Open Swagger API</a>
+    </div>
+</section>
+
+<main class="section-tight">
+    <div class="container">
+        <nav class="subnav" aria-label="Admin navigation">
+            <a class="active" th:href="@{/admin/dashboard}">Overview &amp; JVM</a>
+            <a th:href="@{/admin/jobs}">Job Moderation (<span th:text="${stats.pendingJobs}">0</span>)</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/admin/audit}">Audit Logs</a>
+        </nav>
+
+        <!-- KPI Strip -->
+        <div class="grid-4" style="margin-bottom:24px;">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Users</div>
+                <div class="kpi-value" th:text="${stats.totalUsers}">0</div>
+                <div class="kpi-sub" th:text="${stats.seekers + ' seekers · ' + stats.recruiters + ' recruiters'}"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Open Jobs</div>
+                <div class="kpi-value" th:text="${stats.openJobs}">0</div>
+                <div class="kpi-sub" th:text="${stats.pendingJobs + ' pending review'}"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Applications</div>
+                <div class="kpi-value" th:text="${stats.totalApplications}">0</div>
+                <div class="kpi-sub" th:text="${stats.offeredApplications + ' offers extended'}"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Companies</div>
+                <div class="kpi-value" th:text="${stats.totalCompanies}">0</div>
+                <div class="kpi-sub" th:text="${stats.totalJobs + ' total postings'}"></div>
+            </div>
+        </div>
+
+        <!-- Live Java 25 / Virtual Threads Runtime Panel -->
+        <section class="runtime-panel" style="margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 style="margin:0;">Live Java Runtime Telemetry</h3>
+                <span class="badge badge-open" th:text="${runtime.virtualThreadsEnabled ? 'Virtual Threads: ON' : 'Virtual Threads: OFF'}">Virtual Threads: ON</span>
+            </div>
+            <div class="runtime-grid">
+                <div class="runtime-cell">
+                    <div class="runtime-k">JDK Version</div>
+                    <div class="runtime-v" th:text="${runtime.javaVersion}">25</div>
+                </div>
+                <div class="runtime-cell">
+                    <div class="runtime-k">Spring Boot</div>
+                    <div class="runtime-v" th:text="${runtime.springBootVersion}">4.0</div>
+                </div>
+                <div class="runtime-cell">
+                    <div class="runtime-k">Active Profile</div>
+                    <div class="runtime-v" th:text="${runtime.activeProfile}">default</div>
+                </div>
+                <div class="runtime-cell">
+                    <div class="runtime-k">JVM Heap Usage</div>
+                    <div class="runtime-v" th:text="${runtime.heapUsedMb + ' MB / ' + runtime.heapMaxMb + ' MB (' + runtime.heapUsagePercent + '%)'}">0</div>
+                </div>
+                <div class="runtime-cell">
+                    <div class="runtime-k">Live Threads / CPUs</div>
+                    <div class="runtime-v" th:text="${runtime.liveThreadCount + ' threads · ' + runtime.availableProcessors + ' cores'}">0</div>
+                </div>
+                <div class="runtime-cell">
+                    <div class="runtime-k">Database Engine</div>
+                    <div class="runtime-v" th:text="${runtime.databaseProduct}">H2</div>
+                </div>
+            </div>
+            <div class="small" style="color:#94A3B8; margin-top:12px;">
+                Uptime: <span class="mono" th:text="${runtime.uptimeSeconds + 's'}">0s</span> &middot;
+                Vendor: <span th:text="${runtime.javaVendor}">Oracle</span> &middot;
+                Metrics JSON: <a style="color:#38BDF8;" th:href="@{/api/v1/admin/runtime}" target="_blank">/api/v1/admin/runtime</a>
+            </div>
+        </section>
+
+        <!-- Analytics Breakdowns -->
+        <div class="grid-2" style="margin-bottom:24px;">
+            <section class="card">
+                <h3>Open jobs by specialty</h3>
+                <div class="bar-row" th:each="row : ${stats.jobsByCategory}">
+                    <div class="bar-row-head">
+                        <span th:text="${row.label}">Category</span>
+                        <strong th:text="${row.count}">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${row.percent} + '%'"></div></div>
+                </div>
+                <p class="small muted" th:if="${stats.jobsByCategory.empty}">No open jobs yet.</p>
+            </section>
+
+            <section class="card">
+                <h3>Applications by stage</h3>
+                <div class="bar-row" th:each="row : ${stats.applicationsByStatus}">
+                    <div class="bar-row-head">
+                        <span th:text="${row.label}">Stage</span>
+                        <strong th:text="${row.count}">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill bar-fill-green" th:style="'width:' + ${row.percent} + '%'"></div></div>
+                </div>
+                <p class="small muted" th:if="${stats.applicationsByStatus.empty}">No applications yet.</p>
+            </section>
+        </div>
+
+        <!-- Recent Audit Trail -->
+        <section class="card">
+            <div class="section-head" style="margin-bottom:14px;">
+                <h3 style="margin:0;">Recent async audit events</h3>
+                <a class="btn btn-outline btn-sm" th:href="@{/admin/audit}">View all</a>
+            </div>
+            <div class="table-wrap" style="border:none;">
+                <table>
+                    <thead>
+                    <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${recentAudit}">
+                        <td class="mono small" th:text="${#temporals.format(log.createdAt, 'MMM d HH:mm:ss')}">time</td>
+                        <td class="small" th:text="${log.actorEmail}">actor</td>
+                        <td><span class="tag" th:text="${log.action}">ACTION</span></td>
+                        <td class="small" th:text="${log.details}">details</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

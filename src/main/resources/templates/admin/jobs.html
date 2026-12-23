@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Job Moderation')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="page-header">
+    <div class="container">
+        <h1>Job Moderation Queue</h1>
+        <p class="small">Review pending submissions, approve or reject roles, and toggle featured placements.</p>
+    </div>
+</section>
+
+<main class="section-tight">
+    <div class="container">
+        <nav class="subnav" aria-label="Admin navigation">
+            <a th:href="@{/admin/dashboard}">Overview &amp; JVM</a>
+            <a class="active" th:href="@{/admin/jobs}">Job Moderation</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/admin/audit}">Audit Logs</a>
+        </nav>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Job / Company</th>
+                    <th>Status</th>
+                    <th>Featured</th>
+                    <th>Moderate</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="job : ${jobs}">
+                    <td>
+                        <a style="font-weight:600;" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Title</a>
+                        <div class="small muted" th:text="${job.company.name + ' · ' + job.location}">Company</div>
+                        <div class="small muted" th:if="${job.moderationNote != null}" th:text="'Note: ' + ${job.moderationNote}"></div>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${job.status.name().toLowerCase()}" th:text="${job.status.label}">Pending</span>
+                    </td>
+                    <td>
+                        <span class="tag tag-featured" th:if="${job.featured}">Featured</span>
+                        <span class="small muted" th:if="${!job.featured}">Standard</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/jobs/{id}/moderate(id=${job.id})}" method="post" class="actions-row">
+                            <select class="form-control" name="status" style="width:auto; min-height:36px; padding:4px 8px; font-size:0.84rem;">
+                                <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.label}" th:selected="${st == job.status}"></option>
+                            </select>
+                            <label class="small" style="display:inline-flex; align-items:center; gap:4px;">
+                                <input type="checkbox" name="featured" value="true" th:checked="${job.featured}"> Featured
+                            </label>
+                            <input class="form-control" type="text" name="note" placeholder="Optional note" style="width:150px; min-height:36px; padding:4px 8px; font-size:0.84rem;">
+                            <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

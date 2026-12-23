@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit Logs')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<section class="page-header">
+    <div class="container">
+        <h1>Audit Logs</h1>
+        <p class="small">Immutable event trail recorded asynchronously on Java Virtual Threads via sealed domain events.</p>
+    </div>
+</section>
+
+<main class="section-tight">
+    <div class="container">
+        <nav class="subnav" aria-label="Admin navigation">
+            <a th:href="@{/admin/dashboard}">Overview &amp; JVM</a>
+            <a th:href="@{/admin/jobs}">Job Moderation</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a class="active" th:href="@{/admin/audit}">Audit Logs</a>
+        </nav>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td class="mono small" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}">time</td>
+                    <td class="small" th:text="${log.actorEmail}">actor</td>
+                    <td><span class="tag" th:text="${log.action}">ACTION</span></td>
+                    <td class="small muted" th:text="${log.entityType + (log.entityId != null ? ' #' + log.entityId : '')}">entity</td>
+                    <td class="small" th:text="${log.details}">details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

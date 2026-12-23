@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: javahire-job-portal
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: APP_SEED_DEMO_DATA
+        value: "false"
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: javahire-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: javahire-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: javahire-db
+          property: password
+
+databases:
+  - name: javahire-db
+    plan: free
+    databaseName: javahire
+    user: javahire

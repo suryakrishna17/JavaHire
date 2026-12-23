@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Find Java & Engineering Roles')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <!-- Search-focused Marketplace Hero -->
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-eyebrow">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+                <span>100% Pure Java 25 &middot; Spring Boot 4 &middot; Live Production Architecture</span>
+            </div>
+            <h1>Build your career with teams shipping modern Java.</h1>
+            <p class="hero-sub">
+                Discover verified backend, full-stack, cloud, and platform roles. Search directly, upload your resume securely, and track every stage from submission to offer.
+            </p>
+
+            <form class="hero-search" th:action="@{/jobs}" method="get" role="search">
+                <label class="search-field">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" name="q" placeholder="Role, skill, or company (e.g. Spring Boot, Kafka)" aria-label="Job title, skill, or company">
+                </label>
+                <label class="search-field">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <input type="text" name="location" placeholder="Location or Remote" aria-label="Location">
+                </label>
+                <button class="btn btn-cta" type="submit">Search Jobs</button>
+            </form>
+
+            <div class="search-suggestions">
+                <span>Popular:</span>
+                <a class="chip-link" th:href="@{/jobs(q='Spring Boot')}">Spring Boot</a>
+                <a class="chip-link" th:href="@{/jobs(q='Java 25')}">Java 25</a>
+                <a class="chip-link" th:href="@{/jobs(workMode='REMOTE')}">Remote</a>
+                <a class="chip-link" th:href="@{/jobs(q='Kafka')}">Kafka</a>
+                <a class="chip-link" th:href="@{/jobs(employmentType='INTERNSHIP')}">Internships</a>
+            </div>
+
+            <div class="trust-strip">
+                <div>
+                    <div class="trust-stat-value" th:text="${stats.openJobs}">0</div>
+                    <div class="trust-stat-label">Open Roles</div>
+                </div>
+                <div>
+                    <div class="trust-stat-value" th:text="${stats.totalCompanies}">0</div>
+                    <div class="trust-stat-label">Hiring Companies</div>
+                </div>
+                <div>
+                    <div class="trust-stat-value" th:text="${stats.totalApplications}">0</div>
+                    <div class="trust-stat-label">Applications Tracked</div>
+                </div>
+                <div>
+                    <div class="trust-stat-value">100%</div>
+                    <div class="trust-stat-label">Java Server-Rendered</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Explore by specialty</h2>
+                    <p>Filter open opportunities across core JVM and cloud disciplines.</p>
+                </div>
+                <a class="btn btn-outline btn-sm" th:href="@{/jobs}">View all roles</a>
+            </div>
+            <div class="grid-4">
+                <a class="cat-tile" th:each="cat : ${categories}" th:href="@{/jobs(category=${cat})}">
+                    <span th:text="${cat}">Backend Engineering</span>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Featured opportunities</h2>
+                    <p>Hand-reviewed roles from verified engineering teams.</p>
+                </div>
+                <a class="btn btn-primary btn-sm" th:href="@{/jobs}">Browse full directory</a>
+            </div>
+
+            <div class="grid-3">
+                <article class="card card-interactive job-card" th:each="job : ${featuredJobs}">
+                    <div class="job-card-top">
+                        <div class="company-row">
+                            <div class="company-avatar" th:text="${job.company.initials}">CS</div>
+                            <div>
+                                <div class="small muted">
+                                    <span th:text="${job.company.name}">Company</span>
+                                    <span class="badge badge-verified" style="margin-left:4px; padding:1px 7px;" th:if="${job.company.verified}">Verified</span>
+                                </div>
+                                <a class="job-title-link" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Role Title</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="job-meta">
+                        <span>
+                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span th:text="${job.location}">Remote</span>
+                        </span>
+                        <span th:text="${job.workMode.label}">Remote</span>
+                        <span th:text="${job.employmentType.label}">Full-time</span>
+                    </div>
+
+                    <p class="small" style="margin:0;" th:text="${job.summary}">Job summary</p>
+
+                    <div class="tag-row">
+                        <span class="tag" th:each="skill, iter : ${job.skillList}" th:if="${iter.index < 4}" th:text="${skill}">Java</span>
+                    </div>
+
+                    <div class="job-card-footer">
+                        <span class="salary" th:text="${job.salaryDisplay}">$150k</span>
+                        <a class="btn btn-outline btn-sm" th:href="@{/jobs/{id}(id=${job.id})}">View role</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust / Platform Engineering Highlights -->
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Built with industry-grade Java</h2>
+                    <p>Every workflow — UI rendering, security, migrations, events, API docs, and resume storage — runs on the JVM.</p>
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Virtual Threads &amp; Sealed Events</h3>
+                    <p class="small">High-concurrency request handling on Java 25 Virtual Threads paired with exhaustive switch pattern matching over sealed domain events.</p>
+                </div>
+                <div class="card">
+                    <h3>Hardened Security &amp; RBAC</h3>
+                    <p class="small">BCrypt password hashing, CSRF protection, strict Seeker/Recruiter/Admin authorization, magic-byte resume checks, and path-traversal guards.</p>
+                </div>
+                <div class="card">
+                    <h3>REST API, Flyway &amp; Cloud Ready</h3>
+                    <p class="small">Interactive Swagger/OpenAPI 3 docs, versioned SQL migrations for H2 &amp; PostgreSQL, Actuator probes, Docker, and CI/CD pipelines.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recruiter CTA -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="cta-banner">
+                <div>
+                    <h2>Hiring Java &amp; JVM talent?</h2>
+                    <p>Post roles, screen candidates, schedule interviews, and advance applicants through a structured pipeline in minutes.</p>
+                </div>
+                <div class="actions-row">
+                    <a class="btn btn-cta" th:href="@{/recruiter/jobs/new}">Post a Job</a>
+                    <a class="btn btn-outline" th:href="@{/register}">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
