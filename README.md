@@ -11,6 +11,7 @@
 
   <br/>
 
+  [![Live Demo](https://img.shields.io/badge/Live_Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://javahire-job-portal.onrender.com)
   [![Java 25](https://img.shields.io/badge/Java_25_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
   [![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.0.11-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
   [![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
@@ -22,6 +23,19 @@
   [![License: MIT](https://img.shields.io/badge/License-MIT-0369A1?style=for-the-badge)](LICENSE)
 
 </div>
+
+---
+
+## 🌐 Live Deployment
+
+Try **JavaHire** live right now — running **Java 25 LTS + Spring Boot 4.0.11 + PostgreSQL** on Render:
+
+- **Live Portal**: https://javahire-job-portal.onrender.com
+- **Browse Jobs**: https://javahire-job-portal.onrender.com/jobs
+- **Swagger UI (OpenAPI 3.1)**: https://javahire-job-portal.onrender.com/swagger-ui.html
+- **Health Probe**: https://javahire-job-portal.onrender.com/actuator/health
+
+> *(Free-tier instances spin down after inactivity — first request may take ~50s to wake up. Click **Fill** on `/login` to explore Seeker, Recruiter, or Admin accounts instantly.)*
 
 ---
 
