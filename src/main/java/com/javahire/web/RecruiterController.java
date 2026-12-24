@@ -6,10 +6,13 @@ import com.javahire.service.ApplicationService;
 import com.javahire.service.JobService;
 import com.javahire.service.ResourceException;
 import com.javahire.service.UserService;
+import com.javahire.ui.RecruiterView;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -37,7 +40,7 @@ public class RecruiterController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Authentication auth, Model model) {
+    public ResponseEntity<String> dashboard(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         User user = userService.getByEmail(auth.getName());
         Company company = userService.getOrCreateCompany(user);
         List<Job> jobs = jobService.findForRecruiter(user);
@@ -50,54 +53,46 @@ public class RecruiterController {
         }
         long openCount = jobs.stream().filter(j -> j.getStatus() == JobStatus.OPEN).count();
         long pendingCount = jobs.stream().filter(j -> j.getStatus() == JobStatus.PENDING_APPROVAL).count();
-
-        model.addAttribute("company", company);
-        model.addAttribute("jobs", jobs);
-        model.addAttribute("appCounts", appCounts);
-        model.addAttribute("openCount", openCount);
-        model.addAttribute("pendingCount", pendingCount);
-        model.addAttribute("totalApplicants", totalApplicants);
-        return "recruiter/dashboard";
+        var ctx = WebSupport.ctx("Recruiter Dashboard", req, auth, csrf);
+        return WebSupport.html(RecruiterView.dashboard(ctx, company, jobs, appCounts, openCount, pendingCount, totalApplicants));
     }
 
     @GetMapping("/jobs/new")
-    public String newJobForm(Model model) {
+    public ResponseEntity<String> newJobForm(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         JobWriteRequest empty = new JobWriteRequest(
-                "", "Backend Engineering", "Remote",
+                "", "Software Engineering", "Remote",
                 WorkMode.REMOTE, EmploymentType.FULL_TIME, ExperienceLevel.MID,
                 null, null, "USD", "", "", "", "", "", "", LocalDate.now().plusDays(45)
         );
-        populateJobFormModel(model, empty, null, "Post a New Job");
-        return "recruiter/job-form";
+        var ctx = WebSupport.ctx("Post a New Job", req, auth, csrf);
+        return WebSupport.html(RecruiterView.jobForm(ctx, empty, null, "Post a New Job", JobService.CATEGORIES, null));
     }
 
     @PostMapping("/jobs")
-    public String createJob(@Valid @ModelAttribute("form") JobWriteRequest form,
+    public Object createJob(@Valid @ModelAttribute("form") JobWriteRequest form,
                             BindingResult bindingResult,
                             Authentication auth,
-                            Model model,
+                            CsrfToken csrf,
                             RedirectAttributes ra) {
         if (bindingResult.hasErrors()) {
-            populateJobFormModel(model, form, null, "Post a New Job");
-            return "recruiter/job-form";
+            var ctx = WebSupport.ctxWithError("Post a New Job", auth, csrf, "Please fix the highlighted fields.");
+            return WebSupport.html(RecruiterView.jobForm(ctx, form, null, "Post a New Job", JobService.CATEGORIES, bindingResult));
         }
         try {
             User actor = userService.getByEmail(auth.getName());
             Job created = jobService.create(actor, form);
-            String msg = created.getStatus() == JobStatus.OPEN
+            ra.addFlashAttribute("success", created.getStatus() == JobStatus.OPEN
                     ? "Job published and live on JavaHire!"
-                    : "Job submitted and queued for administrator review.";
-            ra.addFlashAttribute("success", msg);
+                    : "Job submitted and queued for administrator review.");
             return "redirect:/recruiter/dashboard";
         } catch (ResourceException ex) {
-            model.addAttribute("error", ex.getMessage());
-            populateJobFormModel(model, form, null, "Post a New Job");
-            return "recruiter/job-form";
+            var ctx = WebSupport.ctxWithError("Post a New Job", auth, csrf, ex.getMessage());
+            return WebSupport.html(RecruiterView.jobForm(ctx, form, null, "Post a New Job", JobService.CATEGORIES, null));
         }
     }
 
     @GetMapping("/jobs/{id}/edit")
-    public String editJobForm(@PathVariable Long id, Authentication auth, Model model) {
+    public ResponseEntity<String> editJobForm(@PathVariable Long id, HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         User actor = userService.getByEmail(auth.getName());
         Job j = jobService.getOwnedOrAdmin(id, actor);
         JobWriteRequest form = new JobWriteRequest(
@@ -106,20 +101,20 @@ public class RecruiterController {
                 j.getCurrency(), j.getSkills(), j.getSummary(), j.getDescription(),
                 j.getResponsibilities(), j.getRequirements(), j.getBenefits(), j.getExpiresAt()
         );
-        populateJobFormModel(model, form, id, "Edit Job Posting");
-        return "recruiter/job-form";
+        var ctx = WebSupport.ctx("Edit Job Posting", req, auth, csrf);
+        return WebSupport.html(RecruiterView.jobForm(ctx, form, id, "Edit Job Posting", JobService.CATEGORIES, null));
     }
 
     @PostMapping("/jobs/{id}")
-    public String updateJob(@PathVariable Long id,
+    public Object updateJob(@PathVariable Long id,
                             @Valid @ModelAttribute("form") JobWriteRequest form,
                             BindingResult bindingResult,
                             Authentication auth,
-                            Model model,
+                            CsrfToken csrf,
                             RedirectAttributes ra) {
         if (bindingResult.hasErrors()) {
-            populateJobFormModel(model, form, id, "Edit Job Posting");
-            return "recruiter/job-form";
+            var ctx = WebSupport.ctxWithError("Edit Job Posting", auth, csrf, "Please fix the highlighted fields.");
+            return WebSupport.html(RecruiterView.jobForm(ctx, form, id, "Edit Job Posting", JobService.CATEGORIES, bindingResult));
         }
         try {
             User actor = userService.getByEmail(auth.getName());
@@ -127,36 +122,32 @@ public class RecruiterController {
             ra.addFlashAttribute("success", "Job updated successfully.");
             return "redirect:/recruiter/dashboard";
         } catch (ResourceException ex) {
-            model.addAttribute("error", ex.getMessage());
-            populateJobFormModel(model, form, id, "Edit Job Posting");
-            return "recruiter/job-form";
+            var ctx = WebSupport.ctxWithError("Edit Job Posting", auth, csrf, ex.getMessage());
+            return WebSupport.html(RecruiterView.jobForm(ctx, form, id, "Edit Job Posting", JobService.CATEGORIES, null));
         }
     }
 
     @PostMapping("/jobs/{id}/close")
     public String closeJob(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        User actor = userService.getByEmail(auth.getName());
-        jobService.closeByRecruiter(id, actor);
+        jobService.closeByRecruiter(id, userService.getByEmail(auth.getName()));
         ra.addFlashAttribute("success", "Job posting closed.");
         return "redirect:/recruiter/dashboard";
     }
 
     @PostMapping("/jobs/{id}/delete")
     public String deleteJob(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        User actor = userService.getByEmail(auth.getName());
-        jobService.delete(id, actor);
+        jobService.delete(id, userService.getByEmail(auth.getName()));
         ra.addFlashAttribute("success", "Job posting deleted.");
         return "redirect:/recruiter/dashboard";
     }
 
     @GetMapping("/jobs/{id}/applicants")
-    public String viewApplicants(@PathVariable Long id, Authentication auth, Model model) {
+    public ResponseEntity<String> viewApplicants(@PathVariable Long id, HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         User actor = userService.getByEmail(auth.getName());
         Job job = jobService.getOwnedOrAdmin(id, actor);
         List<JobApplication> applications = applicationService.findForJob(id, actor);
-        model.addAttribute("job", job);
-        model.addAttribute("applications", applications);
-        return "recruiter/applicants";
+        var ctx = WebSupport.ctx("Applicants Pipeline", req, auth, csrf);
+        return WebSupport.html(RecruiterView.applicants(ctx, job, applications));
     }
 
     @PostMapping("/applications/{id}/stage")
@@ -167,8 +158,7 @@ public class RecruiterController {
                               Authentication auth,
                               RedirectAttributes ra) {
         User actor = userService.getByEmail(auth.getName());
-        JobApplication app = applicationService.getById(id);
-        Long jobId = app.getJob().getId();
+        Long jobId = applicationService.getById(id).getJob().getId();
         Instant interviewInstant = null;
         if (interviewAt != null && !interviewAt.isBlank()) {
             try {
@@ -188,10 +178,10 @@ public class RecruiterController {
     }
 
     @GetMapping("/company")
-    public String companyForm(Authentication auth, Model model) {
+    public ResponseEntity<String> companyForm(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         User actor = userService.getByEmail(auth.getName());
-        model.addAttribute("company", userService.getOrCreateCompany(actor));
-        return "recruiter/company";
+        var ctx = WebSupport.ctx("Company Profile", req, auth, csrf);
+        return WebSupport.html(RecruiterView.company(ctx, userService.getOrCreateCompany(actor)));
     }
 
     @PostMapping("/company")
@@ -210,15 +200,5 @@ public class RecruiterController {
             ra.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/recruiter/company";
-    }
-
-    private void populateJobFormModel(Model model, JobWriteRequest form, Long jobId, String pageTitle) {
-        model.addAttribute("form", form);
-        model.addAttribute("jobId", jobId);
-        model.addAttribute("pageTitle", pageTitle);
-        model.addAttribute("categories", JobService.CATEGORIES);
-        model.addAttribute("workModes", WorkMode.values());
-        model.addAttribute("employmentTypes", EmploymentType.values());
-        model.addAttribute("experienceLevels", ExperienceLevel.values());
     }
 }

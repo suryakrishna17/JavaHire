@@ -1,13 +1,9 @@
 <div align="center">
-  <img src="src/main/resources/static/favicon.svg" alt="JavaHire Logo" width="84" height="84" />
+  [![Typing SVG](https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=800&size=28&duration=3200&pause=900&color=0369A1&center=true&vCenter=true&width=780&lines=JavaHire+%E2%80%94+100%25+Pure+Java+Codebase+Job+Portal;Java+25+LTS+%2B+Spring+Boot+4+%2B+Virtual+Threads;Zero+HTML+%C2%B7+Zero+CSS+%C2%B7+Zero+JS+Files+%C2%B7+Pure+Java+DSL;90%2B+Live+Jobs+Across+All+Categories+%C2%B7+Neon+Postgres)](https://github.com/suryakrishna17/JavaHire)
 
   <br/>
 
-  [![Typing SVG](https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=800&size=28&duration=3200&pause=900&color=0369A1&center=true&vCenter=true&width=780&lines=JavaHire+%E2%80%94+100%25+Pure+Java+Job+Portal;Java+25+LTS+%2B+Spring+Boot+4+%2B+Virtual+Threads;Sealed+Events+%C2%B7+Flyway+%C2%B7+RBAC+%C2%B7+OpenAPI+3.1;Production-Ready+Hiring+Platform%2C+Zero+Node.js)](https://github.com/suryakrishna17/JavaHire)
-
-  <br/>
-
-  *An industry-ready, full-stack job portal running **100% on the JVM** — from server-rendered UI and hardened security to REST APIs, Flyway migrations, async audit trails, and live runtime telemetry.*
+  *An industry-ready, full-stack job portal whose **entire codebase is written in Java** — custom XSS-safe HTML5 DSL, embedded theme & SVG icons, Spring Boot 4 backend, REST API, Flyway migrations, live multi-category job aggregation, and runtime telemetry.*
 
   <br/>
 
@@ -15,8 +11,7 @@
   [![Java 25](https://img.shields.io/badge/Java_25_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
   [![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.0.11-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
   [![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
-  [![Thymeleaf](https://img.shields.io/badge/Thymeleaf-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
-  [![PostgreSQL](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+  [![PostgreSQL](https://img.shields.io/badge/Neon_PostgreSQL_18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
   [![OpenAPI](https://img.shields.io/badge/OpenAPI_3.1-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://swagger.io/)
   [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
   [![CI](https://img.shields.io/github/actions/workflow/status/suryakrishna17/JavaHire/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/suryakrishna17/JavaHire/actions)
@@ -41,11 +36,11 @@ Try **JavaHire** live right now — running **Java 25 LTS + Spring Boot 4.0.11 +
 
 ## ⚡ Why JavaHire?
 
-Most modern web tutorials split a Java backend across a separate Node.js/React build pipeline. **JavaHire** proves you can ship a fast, accessible, recruiter- and candidate-ready web platform **entirely on Java** with a single `mvnw` command and a single layered Docker image:
+Unlike traditional Spring apps split across `.html` templates, `.js` bundles, and `.css` files, **JavaHire's entire `src/` codebase is pure Java** (65 `.java` files, **0 `.html`**, **0 `.css`**, **0 `.js`**, **0 `.svg`** — only 2 Flyway SQL migrations and 3 `.properties` configs):
 
-- **Zero Node.js Runtime**: Server-rendered HTML via Thymeleaf + clean flat CSS design system (8pt grid, WCAG AA/AAA contrast, responsive across mobile, tablet, and desktop) with minimal progressive JS.
-- **Full Hiring Lifecycle**: Not a toy CRUD app — covers job discovery, dynamic multi-criteria filtering, resume validation & storage, interview scheduling, strict hiring-stage transitions, moderation queues, user governance, and async auditing.
-- **Every Modern Java Aspect Live**: Built intentionally as a reference implementation of **Java 25 LTS + Spring Boot 4** best practices ready to run locally or deploy straight to Render, Railway, Fly.io, or Docker Compose.
+- **Pure Java HTML5 Component DSL (`Html.java`)**: Zero-dependency, strongly-typed, XSS-safe-by-default view layer replacing Thymeleaf completely (smaller JAR, faster startup on 512 MB RAM).
+- **Zero JavaScript & Zero Static Files**: Mobile navigation uses native HTML5 `<details>`, the recruiter signup toggle uses pure CSS `:has()`, and `/css/app.css` + `/favicon.svg` are served directly from `JavaHireTheme.java` and `JavaHireIcons.java`.
+- **All Job Categories Live**: Automatically aggregates real roles across **Engineering, Design, Marketing, Sales, Finance, Product, Support, HR, Operations, QA, Writing, and Security** from **Remotive**, **Jobicy**, and **Arbeitnow** every 6 hours on Java 25 Virtual Threads — alongside direct JavaHire recruiter postings with resume upload & interview pipelines.
 
 <div align="center">
   <img src="docs/screenshots/swagger-ui.png" alt="JavaHire OpenAPI 3.1 Swagger UI" width="880" />
@@ -72,6 +67,9 @@ JavaHire maps real enterprise Java patterns directly to working production code:
 
 | Java / Spring Concept | Implementation in JavaHire | File |
 | :--- | :--- | :--- |
+| **Pure Java HTML5 DSL** | Zero-dependency sealed `Node` AST with strict HTML escaping & `javascript:` URL blocking | [`Html.java`](src/main/java/com/javahire/ui/Html.java) · [`LayoutView.java`](src/main/java/com/javahire/ui/LayoutView.java) |
+| **Pure Java Assets (CSS/SVG)** | Theme stylesheet & SVG icons served straight from Java with HTTP cache headers | [`JavaHireTheme.java`](src/main/java/com/javahire/ui/JavaHireTheme.java) · [`AssetController.java`](src/main/java/com/javahire/ui/AssetController.java) |
+| **Live Multi-API Job Sync** | `RestClient` + Virtual Thread startup/scheduled aggregation from Remotive, Jobicy & Arbeitnow | [`ExternalJobSyncService.java`](src/main/java/com/javahire/service/ExternalJobSyncService.java) |
 | **Java 25 Virtual Threads** | Enabled globally for web requests & `@Async` event executor (`Executors.newVirtualThreadPerTaskExecutor()`) | [`application.properties`](src/main/resources/application.properties) · [`AsyncConfig.java`](src/main/java/com/javahire/config/AsyncConfig.java) |
 | **Sealed Interfaces & Records** | Algebraic `DomainEvent` hierarchy with 6 immutable event record subtypes | [`DomainEvent.java`](src/main/java/com/javahire/domain/DomainEvent.java) |
 | **Exhaustive Pattern Matching** | `switch` pattern matching over sealed events without a `default` branch | [`AuditEventListener.java`](src/main/java/com/javahire/service/AuditEventListener.java) |
@@ -167,12 +165,11 @@ JavaHire/
 │   │   │   ├── domain/                # JPA entities, enums, state machine & sealed DomainEvent
 │   │   │   ├── dto/                   # Immutable Java Records (PortalDtos)
 │   │   │   ├── repository/            # Spring Data JPA repositories & Specifications
-│   │   │   ├── service/               # Core business logic, storage, analytics, audit listener, seed
-│   │   │   └── web/                   # Thymeleaf MVC controllers & global error handler
+│   │   │   ├── service/               # Core business logic, live feed sync, storage, analytics, audit
+│   │   │   ├── ui/                    # Pure Java HTML5 DSL, views, theme CSS & SVG icons (0 .html/.css/.js!)
+│   │   │   └── web/                   # Pure Java MVC controllers & global error handler
 │   │   └── resources/
-│   │       ├── db/migration/          # Flyway V1__init_schema.sql (H2 & PostgreSQL)
-│   │       ├── static/                # Flat CSS design system, SVG favicon, minimal JS
-│   │       ├── templates/             # Responsive Thymeleaf views (home, jobs, auth, dashboards)
+│   │       ├── db/migration/          # Flyway V1 + V2 migrations (H2 & PostgreSQL)
 │   │       ├── application.properties
 │   │       └── application-postgres.properties
 │   └── test/java/com/javahire/        # Integration, security, storage & state-machine tests
@@ -191,14 +188,14 @@ JavaHire/
 ## 🛠️ Tech Stack
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=java,spring,postgres,docker,githubactions,html,css,js&theme=dark" alt="JavaHire Tech Stack" />
+  <img src="https://skillicons.dev/icons?i=java,spring,postgres,docker,githubactions&theme=dark" alt="JavaHire Tech Stack" />
 </div>
 
 | Layer | Technology |
 | :--- | :--- |
 | **Language & Runtime** | Java 25 LTS (Virtual Threads, Records, Sealed Interfaces, Pattern Matching) |
 | **Backend Framework** | Spring Boot 4.0.11 (WebMVC, Security, Data JPA, Validation, Actuator, Scheduling, Async) |
-| **Frontend (100% JVM SSR)** | Thymeleaf + Custom Flat Design CSS + Minimal Progressive JS |
+| **Frontend (100% Pure Java)** | Custom Java 25 HTML5 DSL (`Html.java`) + Java-served Flat CSS (`JavaHireTheme`) + SVG icons (`JavaHireIcons`) — zero `.html`/`.css`/`.js` files |
 | **Database & Migrations** | H2 (local file-backed, PostgreSQL mode) · PostgreSQL 17 (production) · Flyway |
 | **API Documentation** | SpringDoc OpenAPI v3 (`3.1.1`) · Swagger UI · OpenAPI 3.1 |
 | **Testing & CI** | JUnit 5 · Spring Boot Test · GitHub Actions |

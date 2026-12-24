@@ -3,6 +3,8 @@ package com.javahire.web;
 import com.javahire.domain.*;
 import com.javahire.dto.PortalDtos.JobSearchFilter;
 import com.javahire.service.*;
+import com.javahire.ui.JobsView;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ContentDisposition;
@@ -10,8 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -41,18 +43,17 @@ public class JobController {
     }
 
     @GetMapping("/jobs")
-    public String listJobs(@RequestParam(required = false) String q,
-                           @RequestParam(required = false) String category,
-                           @RequestParam(required = false) String location,
-                           @RequestParam(required = false) WorkMode workMode,
-                           @RequestParam(required = false) EmploymentType employmentType,
-                           @RequestParam(required = false) ExperienceLevel experienceLevel,
-                           @RequestParam(required = false) Integer minSalary,
-                           @RequestParam(defaultValue = "newest") String sort,
-                           @RequestParam(defaultValue = "all") String source,
-                           @RequestParam(defaultValue = "0") int page,
-                           Authentication auth,
-                           Model model) {
+    public ResponseEntity<String> listJobs(@RequestParam(required = false) String q,
+                                           @RequestParam(required = false) String category,
+                                           @RequestParam(required = false) String location,
+                                           @RequestParam(required = false) WorkMode workMode,
+                                           @RequestParam(required = false) EmploymentType employmentType,
+                                           @RequestParam(required = false) ExperienceLevel experienceLevel,
+                                           @RequestParam(required = false) Integer minSalary,
+                                           @RequestParam(defaultValue = "newest") String sort,
+                                           @RequestParam(defaultValue = "all") String source,
+                                           @RequestParam(defaultValue = "0") int page,
+                                           HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         JobSearchFilter filter = new JobSearchFilter(q, category, location, workMode, employmentType, experienceLevel, minSalary, sort, source);
         Page<Job> results = jobService.searchPublicJobs(filter, page, 12);
 
@@ -63,19 +64,13 @@ public class JobController {
                 savedIds = savedJobService.savedJobIds(current.getId());
             }
         }
-
-        model.addAttribute("jobsPage", results);
-        model.addAttribute("filter", filter);
-        model.addAttribute("categories", jobService.findCategories());
-        model.addAttribute("workModes", WorkMode.values());
-        model.addAttribute("employmentTypes", EmploymentType.values());
-        model.addAttribute("experienceLevels", ExperienceLevel.values());
-        model.addAttribute("savedIds", savedIds);
-        return "jobs/list";
+        var ctx = WebSupport.ctx("Browse Jobs", req, auth, csrf);
+        return WebSupport.html(JobsView.list(ctx, results, filter, jobService.findCategories(), savedIds));
     }
 
     @GetMapping("/jobs/{id}")
-    public String jobDetail(@PathVariable Long id, Authentication auth, Model model) {
+    public ResponseEntity<String> jobDetail(@PathVariable Long id,
+                                            HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         User current = auth != null ? userService.getByEmail(auth.getName()) : null;
         Job job = jobService.viewJob(id, current);
 
@@ -85,14 +80,10 @@ public class JobController {
             saved = savedJobService.isSaved(current.getId(), id);
             alreadyApplied = applicationService.hasApplied(id, current.getId());
         }
-
-        model.addAttribute("job", job);
-        model.addAttribute("currentUser", current);
-        model.addAttribute("saved", saved);
-        model.addAttribute("alreadyApplied", alreadyApplied);
-        model.addAttribute("canApply", current != null && current.getRole() == Role.SEEKER
-                && job.getStatus() == JobStatus.OPEN && !alreadyApplied && !job.isExternal());
-        return "jobs/detail";
+        boolean canApply = current != null && current.getRole() == Role.SEEKER
+                && job.getStatus() == JobStatus.OPEN && !alreadyApplied && !job.isExternal();
+        var ctx = WebSupport.ctx(job.getTitle(), req, auth, csrf);
+        return WebSupport.html(JobsView.detail(ctx, job, current, saved, alreadyApplied, canApply));
     }
 
     @PostMapping("/jobs/{id}/save")

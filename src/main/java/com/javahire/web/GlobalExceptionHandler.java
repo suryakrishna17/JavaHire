@@ -1,11 +1,15 @@
 package com.javahire.web;
 
 import com.javahire.service.ResourceException;
-import jakarta.servlet.http.HttpServletResponse;
+import com.javahire.ui.ErrorView;
+import com.javahire.ui.LayoutView.PageContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.ui.Model;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -16,39 +20,27 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceException.class)
-    public String handleResource(ResourceException ex, HttpServletResponse response, Model model) {
-        response.setStatus(ex.getStatus().value());
-        model.addAttribute("statusCode", ex.getStatus().value());
-        model.addAttribute("errorTitle", ex.getStatus().getReasonPhrase());
-        model.addAttribute("errorMessage", ex.getMessage());
-        return "error/error";
+    public ResponseEntity<String> handleResource(ResourceException ex, Authentication auth, CsrfToken csrf) {
+        PageContext ctx = new PageContext(ex.getStatus().getReasonPhrase(), auth, csrf, null, null);
+        return WebSupport.html(ex.getStatus(), ErrorView.render(ctx, ex.getStatus().value(), ex.getStatus().getReasonPhrase(), ex.getMessage()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public String handleDenied(HttpServletResponse response, Model model) {
-        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-        model.addAttribute("statusCode", 403);
-        model.addAttribute("errorTitle", "Access Denied");
-        model.addAttribute("errorMessage", "You don't have permission to view this page.");
-        return "error/error";
+    public ResponseEntity<String> handleDenied(Authentication auth, CsrfToken csrf) {
+        PageContext ctx = new PageContext("Access Denied", auth, csrf, null, null);
+        return WebSupport.html(HttpStatus.FORBIDDEN, ErrorView.render(ctx, 403, "Access Denied", "You don't have permission to view this page."));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public String handleMaxUpload(HttpServletResponse response, Model model) {
-        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-        model.addAttribute("statusCode", 400);
-        model.addAttribute("errorTitle", "File Too Large");
-        model.addAttribute("errorMessage", "Uploaded resume must be 5 MB or smaller.");
-        return "error/error";
+    public ResponseEntity<String> handleMaxUpload(Authentication auth, CsrfToken csrf) {
+        PageContext ctx = new PageContext("File Too Large", auth, csrf, null, null);
+        return WebSupport.html(HttpStatus.BAD_REQUEST, ErrorView.render(ctx, 400, "File Too Large", "Uploaded resume must be 5 MB or smaller."));
     }
 
     @ExceptionHandler(Exception.class)
-    public String handleUnexpected(Exception ex, HttpServletResponse response, Model model) {
+    public ResponseEntity<String> handleUnexpected(Exception ex, Authentication auth, CsrfToken csrf) {
         log.error("Unhandled MVC exception", ex);
-        response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-        model.addAttribute("statusCode", 500);
-        model.addAttribute("errorTitle", "Something Went Wrong");
-        model.addAttribute("errorMessage", "An unexpected server error occurred. Please try again.");
-        return "error/error";
+        PageContext ctx = new PageContext("Error", auth, csrf, null, null);
+        return WebSupport.html(HttpStatus.INTERNAL_SERVER_ERROR, ErrorView.render(ctx, 500, "Something Went Wrong", "An unexpected server error occurred. Please try again."));
     }
 }

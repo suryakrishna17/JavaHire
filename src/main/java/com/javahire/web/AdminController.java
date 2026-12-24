@@ -8,9 +8,12 @@ import com.javahire.service.ExternalJobSyncService;
 import com.javahire.service.JobService;
 import com.javahire.service.ResourceException;
 import com.javahire.service.UserService;
+import com.javahire.ui.AdminView;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -37,18 +40,16 @@ public class AdminController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        model.addAttribute("stats", analyticsService.getPortalStats());
-        model.addAttribute("runtime", analyticsService.getRuntimeSnapshot());
-        model.addAttribute("recentAudit", auditLogRepository.findTop100ByOrderByCreatedAtDesc().stream().limit(8).toList());
-        return "admin/dashboard";
+    public ResponseEntity<String> dashboard(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
+        var ctx = WebSupport.ctx("Admin Console", req, auth, csrf);
+        var recent = auditLogRepository.findTop100ByOrderByCreatedAtDesc().stream().limit(8).toList();
+        return WebSupport.html(AdminView.dashboard(ctx, analyticsService.getPortalStats(), analyticsService.getRuntimeSnapshot(), recent));
     }
 
     @GetMapping("/jobs")
-    public String moderationQueue(Model model) {
-        model.addAttribute("jobs", jobService.findAllForAdmin());
-        model.addAttribute("statuses", JobStatus.values());
-        return "admin/jobs";
+    public ResponseEntity<String> moderationQueue(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
+        var ctx = WebSupport.ctx("Job Moderation", req, auth, csrf);
+        return WebSupport.html(AdminView.jobs(ctx, jobService.findAllForAdmin()));
     }
 
     @PostMapping("/jobs/{id}/moderate")
@@ -66,15 +67,14 @@ public class AdminController {
 
     @PostMapping("/jobs/sync")
     public String syncExternalJobs(RedirectAttributes ra) {
-        var result = externalJobSyncService.syncAll();
-        ra.addFlashAttribute("success", result.summary());
+        ra.addFlashAttribute("success", externalJobSyncService.syncAll().summary());
         return "redirect:/admin/jobs";
     }
 
     @GetMapping("/users")
-    public String users(Model model) {
-        model.addAttribute("users", userService.findAll());
-        return "admin/users";
+    public ResponseEntity<String> users(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
+        var ctx = WebSupport.ctx("User Management", req, auth, csrf);
+        return WebSupport.html(AdminView.users(ctx, userService.findAll()));
     }
 
     @PostMapping("/users/{id}/toggle")
@@ -92,8 +92,8 @@ public class AdminController {
     }
 
     @GetMapping("/audit")
-    public String auditLogs(Model model) {
-        model.addAttribute("logs", auditLogRepository.findTop100ByOrderByCreatedAtDesc());
-        return "admin/audit";
+    public ResponseEntity<String> auditLogs(HttpServletRequest req, Authentication auth, CsrfToken csrf) {
+        var ctx = WebSupport.ctx("Audit Logs", req, auth, csrf);
+        return WebSupport.html(AdminView.audit(ctx, auditLogRepository.findTop100ByOrderByCreatedAtDesc()));
     }
 }
