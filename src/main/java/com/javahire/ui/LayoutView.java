@@ -56,7 +56,7 @@ public final class LayoutView {
                 link(attrs().rel("preconnect").href("https://fonts.googleapis.com")),
                 link(attrs().rel("preconnect").href("https://fonts.gstatic.com").set("crossorigin", "")),
                 link(attrs().href("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap").rel("stylesheet")),
-                link(attrs().rel("stylesheet").href("/css/app.css"))
+                link(attrs().rel("stylesheet").href("/css/app.css?v=" + Integer.toHexString(JavaHireTheme.CSS.hashCode())))
         );
 
         return document(html(attrs().set("lang", "en"),
