@@ -224,6 +224,7 @@ public final class Html {
     public static Tag p(Attrs a, Node... c) { return tag("p", a, c); }
     public static Tag p(Attrs a, String t) { return tag("p", a, text(t)); }
     public static Tag p(String t) { return tag("p", text(t)); }
+    public static Tag h1(Attrs a, Node... c) { return tag("h1", a, c); }
     public static Tag h1(Attrs a, String t) { return tag("h1", a, text(t)); }
     public static Tag h1(String t) { return tag("h1", text(t)); }
     public static Tag h2(Attrs a, String t) { return tag("h2", a, text(t)); }

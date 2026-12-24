@@ -68,7 +68,7 @@ public final class SeekerView {
                 main(attrs().cls("section-tight"),
                         div(attrs().cls("container"),
                                 subnav("dashboard", savedCount),
-                                div(attrs().cls("grid-4").style("margin-bottom:24px;"),
+                                div(attrs().cls("kpi-strip"),
                                         kpiCard("Applications", apps.size(), null),
                                         kpiCard("Shortlisted", shortlisted, null),
                                         kpiCard("Interviews", interviews, null),
@@ -87,11 +87,11 @@ public final class SeekerView {
                         h3("No saved jobs yet"),
                         p(attrs().cls("small"), "Click \"Save job\" on any listing to keep it handy here."),
                         a(attrs().cls("btn btn-outline btn-sm").href("/jobs"), "Explore roles"))
-                : div(attrs().cls("grid-3"), savedJobs.stream().map(item -> (Node) article(attrs().cls("card job-card"),
+                : div(attrs().cls("grid-3"), savedJobs.stream().map(item -> (Node) article(attrs().cls("job-card"),
                         div(attrs().cls("company-row"),
-                                div(attrs().cls("company-avatar"), text(item.getJob().getDisplayCompanyInitials())),
+                                monogram(item.getJob().getDisplayCompanyName(), item.getJob().getDisplayCompanyInitials(), "monogram-sm"),
                                 div(
-                                        div(attrs().cls("small muted"), text(item.getJob().getDisplayCompanyName())),
+                                        div(attrs().cls("xs muted"), text(item.getJob().getDisplayCompanyName())),
                                         a(attrs().cls("job-title-link").href("/jobs/" + item.getJob().getId()), item.getJob().getTitle())
                                 )
                         ),

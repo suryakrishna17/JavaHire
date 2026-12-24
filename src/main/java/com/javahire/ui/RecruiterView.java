@@ -67,7 +67,7 @@ public final class RecruiterView {
                 main(attrs().cls("section-tight"),
                         div(attrs().cls("container"),
                                 subnav("dashboard"),
-                                div(attrs().cls("grid-4").style("margin-bottom:24px;"),
+                                div(attrs().cls("kpi-strip"),
                                         kpiCard("Total Postings", jobs.size(), null),
                                         kpiCard("Live Open", openCount, null),
                                         kpiCard("Pending Review", pendingCount, null),

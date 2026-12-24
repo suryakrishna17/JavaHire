@@ -56,7 +56,7 @@ public final class AdminView {
                 main(attrs().cls("section-tight"),
                         div(attrs().cls("container"),
                                 subnav("dashboard", stats.pendingJobs()),
-                                div(attrs().cls("grid-4").style("margin-bottom:24px;"),
+                                div(attrs().cls("kpi-strip"),
                                         kpiCard("Total Users", stats.totalUsers(), stats.seekers() + " seekers · " + stats.recruiters() + " recruiters"),
                                         kpiCard("Open Jobs", stats.openJobs(), stats.pendingJobs() + " pending review"),
                                         kpiCard("Applications", stats.totalApplications(), stats.offeredApplications() + " offers extended"),

@@ -38,7 +38,8 @@ class PureJavaViewTest {
 
     @Test
     void themeAndFaviconServedFromPureJava() {
-        assertTrue(JavaHireTheme.CSS.contains("--primary: #0369A1"));
+        assertTrue(JavaHireTheme.CSS.contains("--ink: #111111"));
+        assertTrue(JavaHireTheme.CSS.contains("--bg: #FAF9F6"));
         assertTrue(JavaHireTheme.CSS.contains("RECRUITER"));
         assertTrue(JavaHireIcons.FAVICON_SVG.contains("<svg"));
     }
