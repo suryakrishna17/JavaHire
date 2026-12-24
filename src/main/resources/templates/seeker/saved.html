@@ -32,9 +32,9 @@
         <div class="grid-3" th:if="${!savedJobs.empty}">
             <article class="card job-card" th:each="item : ${savedJobs}">
                 <div class="company-row">
-                    <div class="company-avatar" th:text="${item.job.company.initials}">CS</div>
+                    <div class="company-avatar" th:text="${item.job.displayCompanyInitials}">CS</div>
                     <div>
-                        <div class="small muted" th:text="${item.job.company.name}">Company</div>
+                        <div class="small muted" th:text="${item.job.displayCompanyName}">Company</div>
                         <a class="job-title-link" th:href="@{/jobs/{id}(id=${item.job.id})}" th:text="${item.job.title}">Role</a>
                     </div>
                 </div>

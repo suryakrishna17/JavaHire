@@ -88,6 +88,18 @@ public class Job {
     @Column(name = "moderation_note", length = 500)
     private String moderationNote;
 
+    @Column(name = "external_source", length = 40)
+    private String externalSource;
+
+    @Column(name = "external_id", length = 160)
+    private String externalId;
+
+    @Column(name = "external_company", length = 160)
+    private String externalCompany;
+
+    @Column(name = "apply_url", length = 500)
+    private String applyUrl;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -161,8 +173,44 @@ public class Job {
     public void setExpiresAt(LocalDate expiresAt) { this.expiresAt = expiresAt; }
     public String getModerationNote() { return moderationNote; }
     public void setModerationNote(String moderationNote) { this.moderationNote = moderationNote; }
+    public String getExternalSource() { return externalSource; }
+    public void setExternalSource(String externalSource) { this.externalSource = externalSource; }
+    public String getExternalId() { return externalId; }
+    public void setExternalId(String externalId) { this.externalId = externalId; }
+    public String getExternalCompany() { return externalCompany; }
+    public void setExternalCompany(String externalCompany) { this.externalCompany = externalCompany; }
+    public String getApplyUrl() { return applyUrl; }
+    public void setApplyUrl(String applyUrl) { this.applyUrl = applyUrl; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+
+    public boolean isExternal() {
+        return externalSource != null && !externalSource.isBlank() && applyUrl != null && !applyUrl.isBlank();
+    }
+
+    public String getDisplayCompanyName() {
+        return (externalCompany != null && !externalCompany.isBlank()) ? externalCompany : company.getName();
+    }
+
+    public String getDisplayCompanyInitials() {
+        String name = getDisplayCompanyName();
+        if (name == null || name.isBlank()) return "CO";
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase(Locale.ROOT);
+        }
+        return ("" + parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase(Locale.ROOT);
+    }
+
+    public String getExternalSourceLabel() {
+        if (externalSource == null || externalSource.isBlank()) return "Direct";
+        return switch (externalSource.toUpperCase(Locale.ROOT)) {
+            case "REMOTIVE" -> "Remotive";
+            case "JOBICY" -> "Jobicy";
+            case "ARBEITNOW" -> "Arbeitnow";
+            default -> externalSource;
+        };
+    }
 
     public List<String> getSkillList() {
         if (skills == null || skills.isBlank()) return List.of();

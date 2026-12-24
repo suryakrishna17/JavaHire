@@ -36,9 +36,10 @@ public class JobApiController {
                                               @RequestParam(required = false) ExperienceLevel experienceLevel,
                                               @RequestParam(required = false) Integer minSalary,
                                               @RequestParam(defaultValue = "newest") String sort,
+                                              @RequestParam(defaultValue = "all") String source,
                                               @RequestParam(defaultValue = "0") int page,
-                                              @RequestParam(defaultValue = "10") int size) {
-        JobSearchFilter filter = new JobSearchFilter(q, category, location, workMode, employmentType, experienceLevel, minSalary, sort);
+                                              @RequestParam(defaultValue = "12") int size) {
+        JobSearchFilter filter = new JobSearchFilter(q, category, location, workMode, employmentType, experienceLevel, minSalary, sort, source);
         Page<Job> result = jobService.searchPublicJobs(filter, page, size);
         return new PageResponse<>(
                 result.getContent().stream().map(JobSummaryDto::from).toList(),

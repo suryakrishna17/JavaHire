@@ -28,6 +28,10 @@ public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificatio
 
     long countByPostedById(Long userId);
 
+    boolean existsByExternalSourceAndExternalId(String externalSource, String externalId);
+
+    long countByStatusAndExternalSourceIsNotNull(JobStatus status);
+
     @Query("SELECT j.category, COUNT(j) FROM Job j WHERE j.status = :status GROUP BY j.category ORDER BY COUNT(j) DESC")
     List<Object[]> countByCategoryForStatus(@Param("status") JobStatus status);
 

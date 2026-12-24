@@ -30,14 +30,23 @@ public class JobService {
     private static final Logger log = LoggerFactory.getLogger(JobService.class);
 
     public static final List<String> CATEGORIES = List.of(
+            "Software Engineering",
+            "Data & AI",
+            "Cloud & DevOps",
+            "Design & Creative",
+            "Product Management",
+            "Marketing & Growth",
+            "Sales & Business",
+            "Customer Support",
+            "Finance & Legal",
+            "Human Resources",
+            "Operations & Admin",
+            "Security Engineering",
+            "QA & Testing",
+            "Writing & Content",
             "Backend Engineering",
             "Full-Stack Java",
-            "Cloud & DevOps",
-            "Data Engineering",
-            "Platform & SRE",
-            "Security Engineering",
-            "Architecture & Lead",
-            "QA & Automation"
+            "General & Other"
     );
 
     private final JobRepository jobRepository;
@@ -80,8 +89,17 @@ public class JobService {
                         cb.like(cb.lower(root.get("title")), pattern),
                         cb.like(cb.lower(root.get("skills")), pattern),
                         cb.like(cb.lower(root.get("summary")), pattern),
+                        cb.like(cb.lower(root.get("category")), pattern),
+                        cb.like(cb.lower(root.get("externalCompany")), pattern),
                         cb.like(cb.lower(root.get("company").get("name")), pattern)
                 ));
+            }
+            if (f.source() != null) {
+                if ("direct".equalsIgnoreCase(f.source())) {
+                    predicates.add(cb.isNull(root.get("externalSource")));
+                } else if ("external".equalsIgnoreCase(f.source())) {
+                    predicates.add(cb.isNotNull(root.get("externalSource")));
+                }
             }
             if (f.category() != null && !f.category().isBlank()) {
                 predicates.add(cb.equal(cb.lower(root.get("category")), f.category().trim().toLowerCase(Locale.ROOT)));

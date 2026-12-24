@@ -49,11 +49,12 @@ public class JobController {
                            @RequestParam(required = false) ExperienceLevel experienceLevel,
                            @RequestParam(required = false) Integer minSalary,
                            @RequestParam(defaultValue = "newest") String sort,
+                           @RequestParam(defaultValue = "all") String source,
                            @RequestParam(defaultValue = "0") int page,
                            Authentication auth,
                            Model model) {
-        JobSearchFilter filter = new JobSearchFilter(q, category, location, workMode, employmentType, experienceLevel, minSalary, sort);
-        Page<Job> results = jobService.searchPublicJobs(filter, page, 9);
+        JobSearchFilter filter = new JobSearchFilter(q, category, location, workMode, employmentType, experienceLevel, minSalary, sort, source);
+        Page<Job> results = jobService.searchPublicJobs(filter, page, 12);
 
         Set<Long> savedIds = Set.of();
         if (auth != null) {
@@ -90,7 +91,7 @@ public class JobController {
         model.addAttribute("saved", saved);
         model.addAttribute("alreadyApplied", alreadyApplied);
         model.addAttribute("canApply", current != null && current.getRole() == Role.SEEKER
-                && job.getStatus() == JobStatus.OPEN && !alreadyApplied);
+                && job.getStatus() == JobStatus.OPEN && !alreadyApplied && !job.isExternal());
         return "jobs/detail";
     }
 

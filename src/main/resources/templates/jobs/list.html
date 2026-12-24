@@ -8,9 +8,9 @@
 <section class="page-header">
     <div class="container page-header-inner">
         <div>
-            <h1>Open Engineering Roles</h1>
+            <h1>Open Roles Across All Categories</h1>
             <p class="small">
-                Showing <strong th:text="${jobsPage.totalElements}">0</strong> verified opportunities
+                Showing <strong th:text="${jobsPage.totalElements}">0</strong> live opportunities
                 <span th:if="${filter.q != null and !filter.q.isBlank()}" th:text="' matching “' + ${filter.q} + '”'"></span>
             </p>
         </div>
@@ -72,6 +72,15 @@
                 </div>
 
                 <div class="form-group">
+                    <label class="form-label" for="source">Listing source</label>
+                    <select class="form-control" id="source" name="source">
+                        <option value="all" th:selected="${filter.source == 'all' or filter.source == null}">All Sources</option>
+                        <option value="direct" th:selected="${filter.source == 'direct'}">Direct on JavaHire</option>
+                        <option value="external" th:selected="${filter.source == 'external'}">Live External Feeds</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label class="form-label" for="sort">Sort by</label>
                     <select class="form-control" id="sort" name="sort">
                         <option value="newest" th:selected="${filter.sort == 'newest'}">Featured &amp; Newest</option>
@@ -97,11 +106,12 @@
                 <article class="card card-interactive job-card" th:each="job : ${jobsPage.content}">
                     <div class="job-card-top">
                         <div class="company-row">
-                            <div class="company-avatar" th:text="${job.company.initials}">CS</div>
+                            <div class="company-avatar" th:text="${job.displayCompanyInitials}">CS</div>
                             <div>
                                 <div class="small muted">
-                                    <span th:text="${job.company.name}">Company</span>
-                                    <span class="badge badge-verified" style="margin-left:4px; padding:1px 7px;" th:if="${job.company.verified}">Verified</span>
+                                    <span th:text="${job.displayCompanyName}">Company</span>
+                                    <span class="badge badge-verified" style="margin-left:4px; padding:1px 7px;" th:if="${!job.external and job.company.verified}">Verified</span>
+                                    <span class="badge badge-submitted" style="margin-left:4px; padding:1px 7px;" th:if="${job.external}" th:text="'Live · ' + ${job.externalSourceLabel}">Live</span>
                                 </div>
                                 <a class="job-title-link" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Role</a>
                             </div>
@@ -136,11 +146,11 @@
             <nav class="pagination" aria-label="Pagination" th:if="${jobsPage.totalPages > 1}">
                 <a class="btn btn-outline btn-sm"
                    th:if="${jobsPage.hasPrevious()}"
-                   th:href="@{/jobs(q=${filter.q},category=${filter.category},location=${filter.location},workMode=${filter.workMode},employmentType=${filter.employmentType},experienceLevel=${filter.experienceLevel},minSalary=${filter.minSalary},sort=${filter.sort},page=${jobsPage.number - 1})}">Previous</a>
+                   th:href="@{/jobs(q=${filter.q},category=${filter.category},location=${filter.location},workMode=${filter.workMode},employmentType=${filter.employmentType},experienceLevel=${filter.experienceLevel},minSalary=${filter.minSalary},sort=${filter.sort},source=${filter.source},page=${jobsPage.number - 1})}">Previous</a>
                 <span class="small muted">Page <strong th:text="${jobsPage.number + 1}">1</strong> of <strong th:text="${jobsPage.totalPages}">1</strong></span>
                 <a class="btn btn-outline btn-sm"
                    th:if="${jobsPage.hasNext()}"
-                   th:href="@{/jobs(q=${filter.q},category=${filter.category},location=${filter.location},workMode=${filter.workMode},employmentType=${filter.employmentType},experienceLevel=${filter.experienceLevel},minSalary=${filter.minSalary},sort=${filter.sort},page=${jobsPage.number + 1})}">Next</a>
+                   th:href="@{/jobs(q=${filter.q},category=${filter.category},location=${filter.location},workMode=${filter.workMode},employmentType=${filter.employmentType},experienceLevel=${filter.experienceLevel},minSalary=${filter.minSalary},sort=${filter.sort},source=${filter.source},page=${jobsPage.number + 1})}">Next</a>
             </nav>
         </section>
     </div>

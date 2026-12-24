@@ -41,13 +41,17 @@ class JavaHireApplicationTests {
     @Test
     void dynamicSearchFiltersOpenJobsOnly() {
         var page = jobService.searchPublicJobs(
-                new JobSearchFilter("Virtual Threads", null, null, null, null, null, null, "newest"), 0, 10);
+                new JobSearchFilter("Virtual Threads", null, null, null, null, null, null, "newest", "all"), 0, 10);
         assertEquals(1, page.getTotalElements());
         assertEquals(JobStatus.OPEN, page.getContent().getFirst().getStatus());
 
         var pendingSearch = jobService.searchPublicJobs(
-                new JobSearchFilter("Distributed Ledger Core", null, null, null, null, null, null, "newest"), 0, 10);
+                new JobSearchFilter("Distributed Ledger Core", null, null, null, null, null, null, "newest", "all"), 0, 10);
         assertEquals(0, pendingSearch.getTotalElements());
+
+        var externalOnly = jobService.searchPublicJobs(
+                new JobSearchFilter(null, null, null, null, null, null, null, "newest", "external"), 0, 10);
+        assertEquals(0, externalOnly.getTotalElements());
     }
 
     @Test

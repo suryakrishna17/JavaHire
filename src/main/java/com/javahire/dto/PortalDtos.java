@@ -21,10 +21,11 @@ public final class PortalDtos {
             EmploymentType employmentType,
             ExperienceLevel experienceLevel,
             Integer minSalary,
-            String sort
+            String sort,
+            String source
     ) {
         public static JobSearchFilter empty() {
-            return new JobSearchFilter(null, null, null, null, null, null, null, "newest");
+            return new JobSearchFilter(null, null, null, null, null, null, null, "newest", "all");
         }
     }
 
@@ -49,19 +50,30 @@ public final class PortalDtos {
             boolean featured,
             long viewCount,
             LocalDate expiresAt,
-            Instant createdAt
+            Instant createdAt,
+            boolean external,
+            String externalSource,
+            String applyUrl
     ) {
         public static JobSummaryDto from(Job j) {
             return new JobSummaryDto(
-                    j.getId(), j.getTitle(), j.getCompany().getName(), j.getCompany().getInitials(),
-                    j.getCompany().isVerified(), j.getCategory(), j.getLocation(), j.getWorkMode(),
+                    j.getId(), j.getTitle(), j.getDisplayCompanyName(), j.getDisplayCompanyInitials(),
+                    !j.isExternal() && j.getCompany().isVerified(), j.getCategory(), j.getLocation(), j.getWorkMode(),
                     j.getEmploymentType(), j.getExperienceLevel(), j.getSalaryDisplay(),
                     j.getSalaryMin(), j.getSalaryMax(), j.getCurrency(), j.getSkillList(),
                     j.getSummary(), j.getStatus(), j.isFeatured(), j.getViewCount(),
-                    j.getExpiresAt(), j.getCreatedAt()
+                    j.getExpiresAt(), j.getCreatedAt(),
+                    j.isExternal(), j.getExternalSource(), j.getApplyUrl()
             );
         }
     }
+
+    public record SyncResult(
+            int added,
+            int skippedDuplicates,
+            int failedSources,
+            String summary
+    ) {}
 
     public record JobDetailDto(
             JobSummaryDto summary,

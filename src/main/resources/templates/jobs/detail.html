@@ -12,12 +12,13 @@
         </a>
         <div class="page-header-inner">
             <div class="company-row">
-                <div class="company-avatar" style="width:56px; height:56px; font-size:1.1rem;" th:text="${job.company.initials}">CS</div>
+                <div class="company-avatar" style="width:56px; height:56px; font-size:1.1rem;" th:text="${job.displayCompanyInitials}">CS</div>
                 <div>
                     <h1 th:text="${job.title}">Role Title</h1>
                     <div class="job-meta">
-                        <span><strong th:text="${job.company.name}">Company</strong></span>
-                        <span class="badge badge-verified" th:if="${job.company.verified}">Verified Employer</span>
+                        <span><strong th:text="${job.displayCompanyName}">Company</strong></span>
+                        <span class="badge badge-verified" th:if="${!job.external and job.company.verified}">Verified Employer</span>
+                        <span class="badge badge-submitted" th:if="${job.external}" th:text="'Live · ' + ${job.externalSourceLabel}">Live Feed</span>
                         <span th:text="${job.location}">Remote</span>
                         <span th:text="${job.workMode.label}">Remote</span>
                         <span th:text="${job.employmentType.label}">Full-time</span>
@@ -85,6 +86,12 @@
             <section class="card" style="padding:22px;">
                 <h3 style="margin-bottom:8px;">Apply for this position</h3>
 
+                <div th:if="${job.external}">
+                    <p class="small">This role is synced live from <strong th:text="${job.externalSourceLabel}">External Feed</strong>. Apply directly on the employer's official application page.</p>
+                    <a class="btn btn-cta btn-block" th:href="${job.applyUrl}" target="_blank" rel="noopener noreferrer">Apply on Company Site &rarr;</a>
+                </div>
+
+                <th:block th:if="${!job.external}">
                 <div th:if="${alreadyApplied}" class="alert alert-success" style="margin:0;">
                     <span>You have already applied to this role. <a th:href="@{/seeker/dashboard}">Track status</a></span>
                 </div>
@@ -123,6 +130,7 @@
 
                     <button class="btn btn-cta btn-block" type="submit">Submit Application</button>
                 </form>
+                </th:block>
 
                 <div class="small muted" style="margin-top:14px; display:flex; justify-content:space-between;">
                     <span th:text="${job.viewCount + ' views'}">0 views</span>
@@ -131,10 +139,14 @@
             </section>
 
             <section class="card" style="padding:22px;">
-                <h3 th:text="${job.company.name}">Company</h3>
+                <h3 th:text="${job.displayCompanyName}">Company</h3>
+                <div class="small muted" style="margin-bottom:10px;" th:if="${job.external}" th:text="'Source: ' + ${job.externalSourceLabel} + ' · ' + ${job.category}">Source</div>
+                <p class="small" th:if="${job.external}">Live listing synchronized automatically across all job categories by JavaHire's Java 25 Virtual Thread scheduler.</p>
+                <th:block th:if="${!job.external}">
                 <div class="small muted" style="margin-bottom:10px;" th:text="${job.company.industry + (job.company.sizeBand != null ? ' · ' + job.company.sizeBand + ' people' : '')}">Industry</div>
                 <p class="small" th:text="${job.company.description ?: 'Verified employer on JavaHire.'}"></p>
                 <a class="btn btn-outline btn-sm" th:if="${job.company.website != null}" th:href="${job.company.website}" target="_blank" rel="noopener noreferrer">Company website</a>
+                </th:block>
             </section>
         </aside>
     </div>

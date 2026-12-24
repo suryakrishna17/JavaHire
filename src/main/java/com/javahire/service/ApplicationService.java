@@ -39,6 +39,9 @@ public class ApplicationService {
         if (job.getStatus() != JobStatus.OPEN) {
             throw ResourceException.badRequest("This position is no longer accepting applications.");
         }
+        if (job.isExternal()) {
+            throw ResourceException.badRequest("This is an external listing — please apply directly on the company site.");
+        }
         if (applicationRepository.existsByJobIdAndApplicantId(jobId, applicant.getId())) {
             throw ResourceException.conflict("You have already applied for this role.");
         }

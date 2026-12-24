@@ -4,6 +4,7 @@ import com.javahire.domain.JobStatus;
 import com.javahire.domain.User;
 import com.javahire.repository.AuditLogRepository;
 import com.javahire.service.AnalyticsService;
+import com.javahire.service.ExternalJobSyncService;
 import com.javahire.service.JobService;
 import com.javahire.service.ResourceException;
 import com.javahire.service.UserService;
@@ -21,15 +22,18 @@ public class AdminController {
     private final JobService jobService;
     private final UserService userService;
     private final AuditLogRepository auditLogRepository;
+    private final ExternalJobSyncService externalJobSyncService;
 
     public AdminController(AnalyticsService analyticsService,
                            JobService jobService,
                            UserService userService,
-                           AuditLogRepository auditLogRepository) {
+                           AuditLogRepository auditLogRepository,
+                           ExternalJobSyncService externalJobSyncService) {
         this.analyticsService = analyticsService;
         this.jobService = jobService;
         this.userService = userService;
         this.auditLogRepository = auditLogRepository;
+        this.externalJobSyncService = externalJobSyncService;
     }
 
     @GetMapping("/dashboard")
@@ -57,6 +61,13 @@ public class AdminController {
         User admin = userService.getByEmail(auth.getName());
         jobService.moderate(id, status, note, featured, admin);
         ra.addFlashAttribute("success", "Job #" + id + " updated to " + status.getLabel() + ".");
+        return "redirect:/admin/jobs";
+    }
+
+    @PostMapping("/jobs/sync")
+    public String syncExternalJobs(RedirectAttributes ra) {
+        var result = externalJobSyncService.syncAll();
+        ra.addFlashAttribute("success", result.summary());
         return "redirect:/admin/jobs";
     }
 

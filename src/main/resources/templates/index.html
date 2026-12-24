@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Find Java & Engineering Roles')}"></head>
+<head th:replace="~{fragments/layout :: head('Find Jobs Across Every Field')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: flash}"></div>
@@ -11,17 +11,17 @@
         <div class="container hero-inner">
             <div class="hero-eyebrow">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
-                <span>100% Pure Java 25 &middot; Spring Boot 4 &middot; Live Production Architecture</span>
+                <span>All Job Categories &middot; Powered 100% by Java 25 &amp; Spring Boot 4</span>
             </div>
-            <h1>Build your career with teams shipping modern Java.</h1>
+            <h1>Find your next role across every field and skill.</h1>
             <p class="hero-sub">
-                Discover verified backend, full-stack, cloud, and platform roles. Search directly, upload your resume securely, and track every stage from submission to offer.
+                Discover direct employer postings and live aggregated roles across Engineering, Design, Marketing, Sales, Finance, Product, Support, HR, and Operations — all served on pure Java.
             </p>
 
             <form class="hero-search" th:action="@{/jobs}" method="get" role="search">
                 <label class="search-field">
                     <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" name="q" placeholder="Role, skill, or company (e.g. Spring Boot, Kafka)" aria-label="Job title, skill, or company">
+                    <input type="text" name="q" placeholder="Role, skill, or company (e.g. Designer, Marketing, Java, Sales)" aria-label="Job title, skill, or company">
                 </label>
                 <label class="search-field">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -32,10 +32,11 @@
 
             <div class="search-suggestions">
                 <span>Popular:</span>
-                <a class="chip-link" th:href="@{/jobs(q='Spring Boot')}">Spring Boot</a>
-                <a class="chip-link" th:href="@{/jobs(q='Java 25')}">Java 25</a>
+                <a class="chip-link" th:href="@{/jobs(category='Software Engineering')}">Engineering</a>
+                <a class="chip-link" th:href="@{/jobs(category='Design & Creative')}">Design</a>
+                <a class="chip-link" th:href="@{/jobs(category='Marketing & Growth')}">Marketing</a>
+                <a class="chip-link" th:href="@{/jobs(category='Sales & Business')}">Sales</a>
                 <a class="chip-link" th:href="@{/jobs(workMode='REMOTE')}">Remote</a>
-                <a class="chip-link" th:href="@{/jobs(q='Kafka')}">Kafka</a>
                 <a class="chip-link" th:href="@{/jobs(employmentType='INTERNSHIP')}">Internships</a>
             </div>
 
@@ -94,11 +95,12 @@
                 <article class="card card-interactive job-card" th:each="job : ${featuredJobs}">
                     <div class="job-card-top">
                         <div class="company-row">
-                            <div class="company-avatar" th:text="${job.company.initials}">CS</div>
+                            <div class="company-avatar" th:text="${job.displayCompanyInitials}">CS</div>
                             <div>
                                 <div class="small muted">
-                                    <span th:text="${job.company.name}">Company</span>
-                                    <span class="badge badge-verified" style="margin-left:4px; padding:1px 7px;" th:if="${job.company.verified}">Verified</span>
+                                    <span th:text="${job.displayCompanyName}">Company</span>
+                                    <span class="badge badge-verified" style="margin-left:4px; padding:1px 7px;" th:if="${!job.external and job.company.verified}">Verified</span>
+                                    <span class="badge badge-submitted" style="margin-left:4px; padding:1px 7px;" th:if="${job.external}" th:text="'Live · ' + ${job.externalSourceLabel}">Live</span>
                                 </div>
                                 <a class="job-title-link" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Role Title</a>
                             </div>

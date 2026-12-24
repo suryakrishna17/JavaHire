@@ -6,9 +6,14 @@
 <div th:replace="~{fragments/layout :: flash}"></div>
 
 <section class="page-header">
-    <div class="container">
-        <h1>Job Moderation Queue</h1>
-        <p class="small">Review pending submissions, approve or reject roles, and toggle featured placements.</p>
+    <div class="container page-header-inner">
+        <div>
+            <h1>Job Moderation Queue</h1>
+            <p class="small">Review pending submissions, toggle featured placements, and sync live jobs across all categories.</p>
+        </div>
+        <form th:action="@{/admin/jobs/sync}" method="post">
+            <button class="btn btn-cta btn-sm" type="submit">Sync Live Jobs Now</button>
+        </form>
     </div>
 </section>
 
@@ -35,7 +40,10 @@
                 <tr th:each="job : ${jobs}">
                     <td>
                         <a style="font-weight:600;" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Title</a>
-                        <div class="small muted" th:text="${job.company.name + ' · ' + job.location}">Company</div>
+                        <div class="small muted">
+                            <span th:text="${job.displayCompanyName + ' · ' + job.location}">Company</span>
+                            <span class="badge badge-submitted" style="margin-left:4px; padding:1px 6px;" th:if="${job.external}" th:text="${job.externalSourceLabel}">Feed</span>
+                        </div>
                         <div class="small muted" th:if="${job.moderationNote != null}" th:text="'Note: ' + ${job.moderationNote}"></div>
                     </td>
                     <td>

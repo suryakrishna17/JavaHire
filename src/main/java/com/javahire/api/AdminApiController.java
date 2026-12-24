@@ -3,6 +3,7 @@ package com.javahire.api;
 import com.javahire.domain.User;
 import com.javahire.dto.PortalDtos.*;
 import com.javahire.service.AnalyticsService;
+import com.javahire.service.ExternalJobSyncService;
 import com.javahire.service.JobService;
 import com.javahire.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,11 +22,14 @@ public class AdminApiController {
     private final AnalyticsService analyticsService;
     private final JobService jobService;
     private final UserService userService;
+    private final ExternalJobSyncService externalJobSyncService;
 
-    public AdminApiController(AnalyticsService analyticsService, JobService jobService, UserService userService) {
+    public AdminApiController(AnalyticsService analyticsService, JobService jobService,
+                              UserService userService, ExternalJobSyncService externalJobSyncService) {
         this.analyticsService = analyticsService;
         this.jobService = jobService;
         this.userService = userService;
+        this.externalJobSyncService = externalJobSyncService;
     }
 
     @GetMapping("/stats")
@@ -55,5 +59,11 @@ public class AdminApiController {
                                      @RequestParam boolean enabled,
                                      Authentication auth) {
         return UserProfileDto.from(userService.setEnabled(id, enabled, auth.getName()));
+    }
+
+    @PostMapping("/sync-external-jobs")
+    @Operation(summary = "Sync live jobs across all categories from Remotive, Jobicy, and Arbeitnow")
+    public SyncResult syncExternalJobs() {
+        return externalJobSyncService.syncAll();
     }
 }
