@@ -13,29 +13,9 @@ services:
         value: "true"
       - key: JAVA_OPTS
         value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC -Xss256k"
-      - key: DB_HOST
-        fromDatabase:
-          name: javahire-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: javahire-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: javahire-db
-          property: database
+      - key: SPRING_DATASOURCE_URL
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: javahire-db
-          property: user
+        sync: false
       - key: SPRING_DATASOURCE_PASSWORD
-        fromDatabase:
-          name: javahire-db
-          property: password
-
-databases:
-  - name: javahire-db
-    plan: free
-    databaseName: javahire
-    user: javahire
+        sync: false
