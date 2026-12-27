@@ -386,6 +386,182 @@ public final class JavaHireTheme {
             .cta-banner h2 { color: #FAF9F6; margin-bottom: 6px; }
             .cta-banner p { color: #A1A1AA; margin: 0; max-width: 520px; font-size: 0.94rem; }
 
+            /* ---- Pure-CSS 3D Scroll Cylinder Showcase (zero JS) ---- */
+            .cyl-track {
+              --cyl-w: clamp(220px, 24vw, 310px);
+              --cyl-h: calc(var(--cyl-w) * 1.18);
+              --cyl-gap: clamp(28px, 5vw, 76px);
+              /* 10 cards => 36deg step, 2 * tan(18deg) = 0.6498394 */
+              --cyl-r: calc(var(--cyl-w) / 0.6498394 + var(--cyl-gap));
+              position: relative;
+              height: 290vh;
+              background: #0B0B0D;
+              color: #FAF9F6;
+              border-top: 1px solid #222226;
+              border-bottom: 1px solid #222226;
+              view-timeline-name: --cyl-scroll;
+              view-timeline-axis: block;
+            }
+            .cyl-sticky {
+              position: sticky;
+              top: var(--header-h);
+              height: calc(100vh - var(--header-h));
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              padding: 28px 0 26px;
+              overflow: hidden;
+            }
+            .cyl-header {
+              display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+              position: relative; z-index: 4;
+            }
+            .cyl-kicker {
+              display: inline-flex; align-items: center; gap: 8px;
+              font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em;
+              text-transform: uppercase; color: #5EEAD4; margin-bottom: 6px;
+            }
+            .cyl-title { color: #FAF9F6; margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.9rem); letter-spacing: -0.025em; }
+            .cyl-title .serif-accent { color: #5EEAD4; }
+            .cyl-hint {
+              font-family: var(--font-mono); font-size: 0.72rem; color: #A1A1AA;
+              letter-spacing: 0.06em; text-transform: uppercase;
+            }
+            .cyl-stage {
+              position: relative;
+              flex: 1;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              perspective: calc(var(--cyl-r) * 1.08);
+              perspective-origin: 50% 50%;
+              min-height: 360px;
+            }
+            .cyl-vignette {
+              position: absolute; inset: 0; pointer-events: none; z-index: 2;
+              background: radial-gradient(ellipse 68% 62% at 50% 50%, rgba(11,11,13,0) 42%, rgba(11,11,13,0.72) 86%, #0B0B0D 100%);
+            }
+            .cyl-ring {
+              position: relative;
+              width: var(--cyl-w);
+              height: var(--cyl-h);
+              transform-style: preserve-3d;
+              transform: translate3d(0, 0, calc(var(--cyl-r) * -1)) rotateX(0deg) rotateY(0deg);
+              will-change: transform;
+            }
+            @supports (animation-timeline: view()) {
+              .cyl-ring {
+                animation: cyl-spin linear both;
+                animation-timeline: --cyl-scroll;
+                animation-range: contain 0% contain 100%;
+              }
+              .cyl-progress-fill {
+                animation: cyl-progress linear both;
+                animation-timeline: --cyl-scroll;
+                animation-range: contain 0% contain 100%;
+              }
+            }
+            @keyframes cyl-spin {
+              from { transform: translate3d(0, 0, calc(var(--cyl-r) * -1)) rotateX(0deg) rotateY(0deg); }
+              to   { transform: translate3d(0, 0, calc(var(--cyl-r) * -1)) rotateX(0deg) rotateY(-324deg); }
+            }
+            @keyframes cyl-progress {
+              from { transform: scaleX(0); }
+              to   { transform: scaleX(1); }
+            }
+            .cyl-card {
+              position: absolute;
+              inset: 0;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              padding: 22px;
+              border-radius: 14px;
+              border: 1px solid rgba(250,249,246,0.14);
+              color: #FAF9F6;
+              backface-visibility: visible;
+              text-decoration: none;
+              overflow: hidden;
+              box-shadow: 0 24px 60px rgba(0,0,0,0.52);
+              transition: border-color var(--ease);
+            }
+            .cyl-card::before {
+              content: "";
+              position: absolute; inset: 0; pointer-events: none;
+              background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                                linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+              background-size: 28px 28px;
+              mask-image: radial-gradient(circle at 80% 18%, rgba(0,0,0,0.8), transparent 65%);
+            }
+            .cyl-card:hover { border-color: #5EEAD4; color: #FAF9F6; }
+            .cyl-c0 { background: radial-gradient(circle at 85% 10%, rgba(20,184,166,0.28), transparent 55%), linear-gradient(160deg, #16161B 0%, #0E0E11 100%); }
+            .cyl-c1 { background: radial-gradient(circle at 18% 12%, rgba(94,234,212,0.22), transparent 56%), linear-gradient(160deg, #0F3431 0%, #0A1D1B 100%); }
+            .cyl-c2 { background: radial-gradient(circle at 82% 85%, rgba(129,140,248,0.26), transparent 56%), linear-gradient(160deg, #1E1B4B 0%, #0F0E26 100%); }
+            .cyl-c3 { background: radial-gradient(circle at 15% 82%, rgba(251,146,60,0.22), transparent 55%), linear-gradient(160deg, #431407 0%, #1F0B05 100%); }
+            .cyl-c4 { background: radial-gradient(circle at 82% 15%, rgba(52,211,153,0.22), transparent 55%), linear-gradient(160deg, #052E16 0%, #04190D 100%); }
+            .cyl-c5 { background: radial-gradient(circle at 18% 18%, rgba(196,181,253,0.22), transparent 55%), linear-gradient(160deg, #2E1065 0%, #160830 100%); }
+            .cyl-c6 { background: radial-gradient(circle at 80% 80%, rgba(148,163,184,0.22), transparent 55%), linear-gradient(160deg, #1E293B 0%, #0B1120 100%); }
+            .cyl-c7 { background: radial-gradient(circle at 85% 15%, rgba(248,113,113,0.22), transparent 55%), linear-gradient(160deg, #450A0A 0%, #1F0505 100%); }
+
+            .cyl-card-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+            .cyl-idx { font-family: var(--font-mono); font-size: 0.7rem; color: rgba(250,249,246,0.58); letter-spacing: 0.06em; }
+            .cyl-badge {
+              font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+              padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(94,234,212,0.38); color: #5EEAD4; background: rgba(15,118,110,0.2);
+            }
+            .cyl-card-mid { position: relative; z-index: 1; margin: auto 0; padding: 14px 0; }
+            .cyl-cat {
+              font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+              color: rgba(250,249,246,0.62); margin-bottom: 10px;
+            }
+            .cyl-role {
+              font-size: clamp(1.12rem, 1.5vw, 1.38rem); font-weight: 700; line-height: 1.18;
+              letter-spacing: -0.025em; color: #FAF9F6; margin-bottom: 8px;
+              display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+            }
+            .cyl-co { font-size: 0.84rem; color: rgba(250,249,246,0.72); }
+            .cyl-card-bot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(250,249,246,0.12); }
+            .cyl-meta-line { font-size: 0.78rem; color: rgba(250,249,246,0.68); display: flex; justify-content: space-between; gap: 8px; }
+            .cyl-sal { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: #FAF9F6; font-variant-numeric: tabular-nums; }
+            .cyl-cta-pill {
+              display: inline-flex; align-items: center; justify-content: space-between; width: 100%;
+              padding: 8px 14px; border-radius: 999px; background: #FAF9F6; color: #111111;
+              font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+            }
+            .cyl-card:hover .cyl-cta-pill { background: #5EEAD4; color: #0B0B0D; }
+
+            .cyl-foot { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+            .cyl-progress { flex: 1; height: 2px; background: rgba(250,249,246,0.14); border-radius: 999px; overflow: hidden; }
+            .cyl-progress-fill { height: 100%; background: #5EEAD4; transform-origin: left center; transform: scaleX(0.1); }
+            .cyl-foot-link {
+              display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+              border-radius: 999px; border: 1px solid rgba(250,249,246,0.26); color: #FAF9F6;
+              font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+            }
+            .cyl-foot-link:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+            /* Graceful fallback for browsers without scroll-driven animations or reduced-motion */
+            @media (prefers-reduced-motion: reduce) {
+              .cyl-track { height: auto; }
+              .cyl-sticky { position: static; height: auto; padding: 48px 0; }
+              .cyl-stage { perspective: none; overflow-x: auto; justify-content: flex-start; padding: 12px 24px 20px; }
+              .cyl-vignette, .cyl-progress { display: none; }
+              .cyl-ring { width: auto; height: auto; transform: none !important; animation: none !important; display: flex; gap: 14px; }
+              .cyl-card { position: relative; transform: none !important; width: 280px; min-height: 340px; flex-shrink: 0; }
+            }
+            @supports not (animation-timeline: view()) {
+              .cyl-track { height: auto; }
+              .cyl-sticky { position: static; height: auto; padding: 48px 0; }
+              .cyl-stage { perspective: none; overflow-x: auto; justify-content: flex-start; padding: 12px 24px 20px; }
+              .cyl-vignette, .cyl-progress { display: none; }
+              .cyl-ring { width: auto; height: auto; transform: none; display: flex; gap: 14px; }
+              .cyl-card { position: relative; transform: none !important; width: 280px; min-height: 340px; flex-shrink: 0; }
+            }
+            @media (max-width: 768px) {
+              .cyl-track { --cyl-w: 72vw; --cyl-gap: 18vw; height: 240vh; }
+              .cyl-card { padding: 18px; }
+            }
+
             .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 24px; }
             .empty-state { text-align: center; padding: 56px 24px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
             .site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 38px 0 28px; margin-top: 52px; }

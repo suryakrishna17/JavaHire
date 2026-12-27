@@ -30,6 +30,7 @@ public class HomeController {
         var ctx = WebSupport.ctx("Find Jobs Across Every Field", req, auth, csrf);
         return WebSupport.html(HomeView.render(ctx,
                 jobService.findFeaturedJobs(),
+                jobService.findShowcaseJobs(),
                 analyticsService.getPortalStats(),
                 jobService.findCategories()));
     }

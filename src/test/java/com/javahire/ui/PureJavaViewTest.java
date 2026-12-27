@@ -41,6 +41,8 @@ class PureJavaViewTest {
         assertTrue(JavaHireTheme.CSS.contains("--ink: #111111"));
         assertTrue(JavaHireTheme.CSS.contains("--bg: #FAF9F6"));
         assertTrue(JavaHireTheme.CSS.contains("RECRUITER"));
+        assertTrue(JavaHireTheme.CSS.contains("view-timeline-name: --cyl-scroll"));
+        assertTrue(JavaHireTheme.CSS.contains("transform-style: preserve-3d"));
         assertTrue(JavaHireIcons.FAVICON_SVG.contains("<svg"));
     }
 }

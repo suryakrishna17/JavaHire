@@ -136,6 +136,34 @@ public class JobService {
         return jobRepository.findByStatusOrderByFeaturedDescCreatedAtDesc(JobStatus.OPEN, PageRequest.of(0, 6)).getContent();
     }
 
+    /**
+     * Picks up to 10 diverse open roles across categories for the 3D cylindrical showcase ring.
+     */
+    @Transactional(readOnly = true)
+    public List<Job> findShowcaseJobs() {
+        List<Job> pool = jobRepository.findByStatusOrderByFeaturedDescCreatedAtDesc(
+                JobStatus.OPEN, PageRequest.of(0, 50)).getContent();
+        List<Job> picked = new ArrayList<>();
+        java.util.Set<String> seenCats = new java.util.HashSet<>();
+        // First pass: one role per distinct category for maximum variety
+        for (Job j : pool) {
+            if (picked.size() >= 10) break;
+            if (seenCats.add(j.getCategory())) {
+                picked.add(j);
+            }
+        }
+        // Second pass: fill up to 10 if fewer than 10 categories exist
+        if (picked.size() < 10) {
+            for (Job j : pool) {
+                if (picked.size() >= 10) break;
+                if (!picked.contains(j)) {
+                    picked.add(j);
+                }
+            }
+        }
+        return picked;
+    }
+
     @Transactional
     public Job viewJob(Long id, User viewer) {
         Job job = getById(id);

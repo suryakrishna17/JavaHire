@@ -15,7 +15,8 @@ public final class HomeView {
 
     private HomeView() {}
 
-    public static String render(PageContext ctx, List<Job> featuredJobs, PortalStats stats, List<String> categories) {
+    public static String render(PageContext ctx, List<Job> featuredJobs, List<Job> showcaseJobs,
+                                PortalStats stats, List<String> categories) {
         List<Node> livePreviewRows = featuredJobs.stream().limit(4).map(j -> (Node) a(
                 attrs().cls("sheet-row").href("/jobs/" + j.getId()),
                 monogram(j.getDisplayCompanyName(), j.getDisplayCompanyInitials(), "monogram-sm"),
@@ -102,6 +103,9 @@ public final class HomeView {
                         )
                 ),
 
+                // Pure-CSS 3D Cylindrical Scroll Carousel (Obsidian Stage — zero JS)
+                carousel3d(showcaseJobs, stats.openJobs()),
+
                 // Featured Grid
                 section(attrs().cls("section-tight section-rule"),
                         div(attrs().cls("container"),
@@ -175,6 +179,64 @@ public final class HomeView {
                 div(attrs().cls("arch-icon"), icon),
                 h3(title),
                 p(attrs().cls("small muted").style("margin:0;"), desc)
+        );
+    }
+
+    private static Node carousel3d(List<Job> showcaseJobs, long totalOpen) {
+        if (showcaseJobs == null || showcaseJobs.size() < 4) return empty();
+        int n = Math.min(showcaseJobs.size(), 10);
+        double stepDeg = 360.0 / n;
+        List<Node> cards = new java.util.ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            Job j = showcaseJobs.get(i);
+            String angle = String.format(java.util.Locale.US, "%.1fdeg", i * stepDeg);
+            int colorIdx = i % 8;
+            String num = String.format("%02d / %02d", i + 1, n);
+            String origin = j.isExternal() ? j.getExternalSourceLabel() : "Direct";
+            cards.add(a(attrs()
+                            .cls("cyl-card cyl-c" + colorIdx)
+                            .href("/jobs/" + j.getId())
+                            .style("transform: rotateY(" + angle + ") translateZ(var(--cyl-r));"),
+                    div(attrs().cls("cyl-card-top"),
+                            span(attrs().cls("cyl-idx"), num),
+                            span(attrs().cls("cyl-badge"), origin)),
+                    div(attrs().cls("cyl-card-mid"),
+                            div(attrs().cls("cyl-cat"), text(j.getCategory())),
+                            div(attrs().cls("cyl-role"), text(j.getTitle())),
+                            div(attrs().cls("cyl-co"), text(j.getDisplayCompanyName()))),
+                    div(attrs().cls("cyl-card-bot"),
+                            div(attrs().cls("cyl-meta-line"),
+                                    span(j.getWorkMode().getLabel() + " · " + j.getEmploymentType().getLabel()),
+                                    span(attrs().cls("cyl-sal"), j.getSalaryDisplay())),
+                            div(attrs().cls("cyl-cta-pill"),
+                                    span(j.isExternal() ? "View role" : "Apply now"),
+                                    JavaHireIcons.arrowRight()))
+            ));
+        }
+
+        return section(attrs().cls("cyl-track").ariaLabel("Interactive 3D role showcase"),
+                div(attrs().cls("cyl-sticky"),
+                        div(attrs().cls("container cyl-header"),
+                                div(
+                                        div(attrs().cls("cyl-kicker"),
+                                                raw("<span class=\"live-dot\"></span>"),
+                                                text("3D Role Reel · Scroll-Driven CSS")),
+                                        h2(attrs().cls("cyl-title"),
+                                                text("Spin through "),
+                                                span(attrs().cls("serif-accent"), "every discipline."))
+                                ),
+                                div(attrs().cls("cyl-hint"), text("Scroll ↓ to rotate · Click any card"))
+                        ),
+                        div(attrs().cls("cyl-stage"),
+                                div(attrs().cls("cyl-vignette")),
+                                div(attrs().cls("cyl-ring"), cards)
+                        ),
+                        div(attrs().cls("container cyl-foot"),
+                                div(attrs().cls("cyl-progress"), div(attrs().cls("cyl-progress-fill"))),
+                                a(attrs().cls("cyl-foot-link").href("/jobs"),
+                                        text("All " + totalOpen + " Roles"), JavaHireIcons.arrowRight())
+                        )
+                )
         );
     }
 }
