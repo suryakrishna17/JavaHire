@@ -479,7 +479,8 @@ public final class JavaHireTheme {
               border-radius: 14px;
               border: 1px solid rgba(250,249,246,0.14);
               color: #FAF9F6;
-              backface-visibility: visible;
+              backface-visibility: hidden;
+              -webkit-backface-visibility: hidden;
               text-decoration: none;
               overflow: hidden;
               box-shadow: 0 24px 60px rgba(0,0,0,0.52);
@@ -517,7 +518,7 @@ public final class JavaHireTheme {
             .cyl-role {
               font-size: clamp(1.12rem, 1.5vw, 1.38rem); font-weight: 700; line-height: 1.18;
               letter-spacing: -0.025em; color: #FAF9F6; margin-bottom: 8px;
-              display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
             }
             .cyl-co { font-size: 0.84rem; color: rgba(250,249,246,0.72); }
             .cyl-card-bot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(250,249,246,0.12); }
