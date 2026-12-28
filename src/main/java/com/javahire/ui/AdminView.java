@@ -42,8 +42,7 @@ public final class AdminView {
                         rtCell("Database Engine", rt.databaseProduct())
                 ),
                 div(attrs().cls("small").style("color:#94A3B8; margin-top:12px;"),
-                        text("Uptime: " + rt.uptimeSeconds() + "s · Vendor: " + rt.javaVendor() + " · Metrics JSON: "),
-                        a(attrs().style("color:#38BDF8;").href("/api/v1/admin/runtime").target("_blank"), "/api/v1/admin/runtime"))
+                        text("Uptime: " + rt.uptimeSeconds() + "s · Vendor: " + rt.javaVendor() + " · Metrics JSON (HTTP Basic): /api/v1/admin/runtime"))
         );
 
         Node body = fragment(

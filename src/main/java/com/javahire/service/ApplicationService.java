@@ -59,6 +59,10 @@ public class ApplicationService {
             throw ResourceException.badRequest("Please upload your resume (PDF, DOC, or DOCX) to apply.");
         }
 
+        if (coverLetter != null && coverLetter.length() > 5000) {
+            throw ResourceException.badRequest("Cover note must be 5,000 characters or fewer.");
+        }
+
         JobApplication app = new JobApplication(
                 job,
                 applicant,

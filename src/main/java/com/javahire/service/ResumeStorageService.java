@@ -92,6 +92,15 @@ public class ResumeStorageService {
         return new StoredResume(key, sanitized);
     }
 
+    public void deleteQuietly(String storageKey) {
+        if (storageKey == null || storageKey.isBlank()) return;
+        try {
+            Files.deleteIfExists(resolveSafe(storageKey));
+        } catch (IOException | ResourceException ignored) {
+            // Safe cleanup: ignore missing/invalid refs without failing profile updates
+        }
+    }
+
     public Resource loadAsResource(String storageKey) {
         Path path = resolveSafe(storageKey);
         if (!Files.exists(path) || !Files.isRegularFile(path)) {

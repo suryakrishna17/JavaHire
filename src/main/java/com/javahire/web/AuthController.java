@@ -23,12 +23,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
 
     private final UserService userService;
-    private final boolean seedEnabled;
+    private final boolean demoQuickLogin;
 
     public AuthController(UserService userService,
-                          @Value("${app.seed-demo-data:true}") boolean seedEnabled) {
+                          @Value("${app.demo-quick-login:false}") boolean demoQuickLogin) {
         this.userService = userService;
-        this.seedEnabled = seedEnabled;
+        this.demoQuickLogin = demoQuickLogin;
     }
 
     @GetMapping("/login")
@@ -36,7 +36,7 @@ public class AuthController {
                                         @RequestParam(required = false) String registered,
                                         HttpServletRequest req, Authentication auth, CsrfToken csrf) {
         var ctx = WebSupport.ctx("Sign In", req, auth, csrf);
-        return WebSupport.html(AuthView.login(ctx, error != null, registered != null, seedEnabled));
+        return WebSupport.html(AuthView.login(ctx, error != null, registered != null, demoQuickLogin));
     }
 
     @GetMapping("/register")

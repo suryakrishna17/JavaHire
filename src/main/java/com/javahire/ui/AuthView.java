@@ -13,12 +13,11 @@ public final class AuthView {
 
     private AuthView() {}
 
-    public static String login(PageContext ctx, boolean loginError, boolean registered, boolean seedEnabled) {
-        Node demoBlock = iff(seedEnabled, div(attrs().cls("demo-list"),
-                div(attrs().cls("spec-label"), text("Quick demo sign-in")),
+    public static String login(PageContext ctx, boolean loginError, boolean registered, boolean demoQuickLogin) {
+        Node demoBlock = iff(demoQuickLogin, div(attrs().cls("demo-list"),
+                div(attrs().cls("spec-label"), text("Local demo sign-in")),
                 demoRow(ctx, "Job Seeker", "alex.dev@javahire.dev", "Seeker@123"),
-                demoRow(ctx, "Recruiter", "recruiter@cloudscale.dev", "Recruiter@123"),
-                demoRow(ctx, "Administrator", "admin@javahire.dev", "Admin@123")
+                demoRow(ctx, "Recruiter", "recruiter@cloudscale.dev", "Recruiter@123")
         ));
 
         Node body = main(

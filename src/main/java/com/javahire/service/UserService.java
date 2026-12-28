@@ -93,15 +93,19 @@ public class UserService {
         user.setSkills(trimToNull(skills));
         user.setBio(trimToNull(bio));
         String cleanedUrl = trimToNull(portfolioUrl);
-        if (cleanedUrl != null && !cleanedUrl.startsWith("https://") && !cleanedUrl.startsWith("http://")) {
+        if (cleanedUrl != null && !isHttpUrl(cleanedUrl)) {
             throw ResourceException.badRequest("Portfolio URL must start with http:// or https://");
         }
         user.setPortfolioUrl(cleanedUrl);
 
         if (defaultResume != null && !defaultResume.isEmpty()) {
+            String previousKey = user.getDefaultResumeKey();
             ResumeStorageService.StoredResume stored = resumeStorageService.store(defaultResume);
             user.setDefaultResumeKey(stored.storageKey());
             user.setDefaultResumeName(stored.originalFilename());
+            if (previousKey != null && !previousKey.equals(stored.storageKey())) {
+                resumeStorageService.deleteQuietly(previousKey);
+            }
         }
         return userRepository.save(user);
     }
@@ -124,7 +128,7 @@ public class UserService {
         company.setIndustry(industry == null || industry.isBlank() ? "Technology" : industry.trim());
         company.setSizeBand(trimToNull(sizeBand));
         String cleanedSite = trimToNull(website);
-        if (cleanedSite != null && !cleanedSite.startsWith("https://") && !cleanedSite.startsWith("http://")) {
+        if (cleanedSite != null && !isHttpUrl(cleanedSite)) {
             throw ResourceException.badRequest("Company website must start with http:// or https://");
         }
         company.setWebsite(cleanedSite);
@@ -150,5 +154,10 @@ public class UserService {
         if (value == null) return null;
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static boolean isHttpUrl(String value) {
+        String lower = value.toLowerCase(java.util.Locale.ROOT);
+        return lower.startsWith("https://") || lower.startsWith("http://");
     }
 }

@@ -33,6 +33,7 @@ public class SeedDataInitializer implements ApplicationRunner {
     ).getBytes(StandardCharsets.US_ASCII);
 
     private final boolean seedEnabled;
+    private final String adminInitialPassword;
     private final UserRepository userRepository;
     private final CompanyRepository companyRepository;
     private final JobRepository jobRepository;
@@ -43,6 +44,7 @@ public class SeedDataInitializer implements ApplicationRunner {
     private final ResumeStorageService resumeStorageService;
 
     public SeedDataInitializer(@Value("${app.seed-demo-data:true}") boolean seedEnabled,
+                               @Value("${ADMIN_INITIAL_PASSWORD:Admin@123}") String adminInitialPassword,
                                UserRepository userRepository,
                                CompanyRepository companyRepository,
                                JobRepository jobRepository,
@@ -52,6 +54,7 @@ public class SeedDataInitializer implements ApplicationRunner {
                                PasswordEncoder passwordEncoder,
                                ResumeStorageService resumeStorageService) {
         this.seedEnabled = seedEnabled;
+        this.adminInitialPassword = adminInitialPassword;
         this.userRepository = userRepository;
         this.companyRepository = companyRepository;
         this.jobRepository = jobRepository;
@@ -70,7 +73,7 @@ public class SeedDataInitializer implements ApplicationRunner {
         }
         log.info("Seeding JavaHire demo data...");
 
-        User admin = userRepository.save(new User("admin@javahire.dev", passwordEncoder.encode("Admin@123"), "Surya Admin", Role.ADMIN));
+        User admin = userRepository.save(new User("admin@javahire.dev", passwordEncoder.encode(adminInitialPassword), "Surya Admin", Role.ADMIN));
         admin.setHeadline("Platform Administrator");
         admin.setLocation("Bengaluru, IN");
 
